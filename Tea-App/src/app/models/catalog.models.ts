@@ -45,3 +45,50 @@ export interface TeaCatalogItem {
   tastingNotes: CatalogTastingNote[];
   preparations: TeaPreparationSummary[];
 }
+
+/**
+ *  INFUSIONES
+ */
+
+// --- Modelo que usa la pantalla ---
+export interface Preparacion {
+  temperatura: string;
+  tiempo: string;
+  cantidad: string;
+}
+
+export interface Infusion {
+  id: number;
+  nombre: string;
+  descripcion: string | null;
+  tipo: string;
+  beneficios: string;
+  notaDeCata: string;
+  preparacion: Preparacion;
+}
+
+export interface InfusionListadoApi {
+  id: number;
+  name: string;
+  botanicalName: string | null;
+  plantPart: string | null;
+  plantParts: string[];
+  category: string | null;
+  benefits: CatalogBenefit[];
+  tastingNotes: CatalogTastingNote[];
+}
+
+
+export interface InfusionPreparacionApi extends TeaPreparationSummary {
+  instructions: string | null;
+}
+
+
+export interface InfusionDetalleApi extends InfusionListadoApi {
+  description: string;
+  safetyNotes: string | null;
+  preparations: InfusionPreparacionApi[];
+}
+
+
+export type InfusionListadoResponse = CatalogListResponse<InfusionListadoApi>;
