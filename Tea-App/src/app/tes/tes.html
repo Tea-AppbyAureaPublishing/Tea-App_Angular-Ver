@@ -1,6 +1,196 @@
-<div class="page-container">
-  <h1>Tés</h1>
-  <div class="page-card">
-    <p>Aquí irán los tés.</p>
-  </div>
-</div>
+<main class="page-container teas-page">
+  <header class="teas-header">
+    <h1>Catálogo de tés</h1>
+    <p>Descubre variedades, beneficios y notas de cata.</p>
+  </header>
+
+  <section class="catalog-toolbar" aria-label="Buscar y filtrar tés">
+    <label class="catalog-search">
+      <span class="visually-hidden">Buscar tés por nombre</span>
+      <input #searchInput type="search" [value]="searchTerm" placeholder="Busca por nombre"
+        (input)="onSearchChange(searchInput.value)" />
+      <span class="catalog-search__icon" aria-hidden="true">⌕</span>
+    </label>
+
+    <div class="catalog-toolbar__actions">
+      <div class="catalog-menu-wrap">
+        <button type="button" class="catalog-pill" [class.catalog-pill--active]="openPanel === 'filters'"
+          [attr.aria-expanded]="openPanel === 'filters'" (click)="togglePanel('filters')">
+          Filtros @if (activeFilterCount > 0) { <span class="catalog-pill__count">{{ activeFilterCount }}</span> }
+        </button>
+        @if (openPanel === 'filters') {
+          <div class="catalog-dropdown catalog-dropdown--filters">
+            <div class="catalog-dropdown__heading"><span>Refina tu búsqueda</span><button type="button" (click)="clearFilters()">Limpiar</button></div>
+            <div class="catalog-filter-group"><h3>Tipo de té</h3><div class="catalog-options">
+              @for (type of typeOptions; track type) { <label><input type="checkbox" [checked]="isSelected('types', type)" (change)="toggleFilter('types', type)" />{{ type }}</label> }
+            </div></div>
+            <div class="catalog-filter-group"><h3>Beneficios</h3><div class="catalog-options">
+              @for (benefit of benefitOptions; track benefit.code) { <label><input type="checkbox" [checked]="isSelected('benefits', benefit.code)" (change)="toggleFilter('benefits', benefit.code)" />{{ benefit.label }}</label> }
+            </div></div>
+            <div class="catalog-filter-group"><h3>Notas de cata</h3><div class="catalog-options">
+              @for (note of noteOptions; track note.code) { <label><input type="checkbox" [checked]="isSelected('notes', note.code)" (change)="toggleFilter('notes', note.code)" />{{ note.label }}</label> }
+            </div></div>
+          </div>
+        }
+      </div>
+      <div class="catalog-menu-wrap">
+        <button type="button" class="catalog-pill" [class.catalog-pill--active]="openPanel === 'sort'"
+          [attr.aria-expanded]="openPanel === 'sort'" (click)="togglePanel('sort')">Ordenados</button>
+        @if (openPanel === 'sort') {
+          <div class="catalog-dropdown catalog-dropdown--sort">
+            <button type="button" [class.is-selected]="sort === 'asc'" (click)="setSort('asc')">Nombre: A–Z</button>
+            <button type="button" [class.is-selected]="sort === 'desc'" (click)="setSort('desc')">Nombre: Z–A</button>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  @if (errorMessage && teas.length === 0) {
+  <section class="catalog-feedback catalog-feedback--error" role="alert">
+    <p>{{ errorMessage }}</p>
+
+    <button type="button" class="retry-button" (click)="retry()">
+      Reintentar
+    </button>
+  </section>
+  } @else if (teas.length === 0) {
+  <p class="catalog-feedback">
+    No se han encontrado tés con esos criterios.
+    <button type="button" class="retry-button" (click)="clearFilters()">Limpiar filtros</button>
+  </p>
+  } @else {
+  <section class="tea-grid" aria-label="Listado de tés">
+    @for (tea of teas; track tea.id) {
+    <article class="tea-card">
+      <div class="tea-card__content">
+        <h2>{{ tea.name }}</h2>
+
+        <img class="tea-card__ornament" src="/images/ornamento.svg" alt="" aria-hidden="true" />
+
+        <p class="tea-card__type">
+          Tipo: {{ tea.type.name }}
+        </p>
+
+        @if (tea.description) {
+        <p class="tea-card__description">
+          <strong>Descripción:</strong>
+          {{ tea.description }}
+        </p>
+        }
+
+        @if (tea.benefits.length > 0) {
+        <p class="tea-card__text">
+          <strong>Beneficios en Salud:</strong>
+
+          @for (
+          benefit of tea.benefits;
+          track benefit.code;
+          let last = $last
+          ) {
+          {{ benefit.label }}@if (!last) {, }
+          }
+        </p>
+        }
+
+        @if (tea.tastingNotes.length > 0) {
+        <p class="tea-card__text">
+          <strong>Nota de Cata:</strong>
+
+          @for (
+          note of tea.tastingNotes;
+          track note.code;
+          let last = $last
+          ) {
+          {{ note.label }}@if (!last) {, }
+          }
+        </p>
+        }
+
+        @if (tea.preparations.length > 0) {
+        <div class="tea-card__preparation">
+
+          <div class="tea-card__preparations">
+            @for (
+            preparation of tea.preparations;
+            track preparation.id
+            ) {
+            <div class="preparation-item">
+              <span class="preparation-title">
+                {{ preparation.name || 'Preparación' }}
+
+                @if (preparation.isPrimary) {
+                <span class="primary-label">
+                  Principal
+                </span>
+                }
+              </span>
+
+              @if (preparation.temperature) {
+              <span>
+                <strong>*Temperatura:</strong>
+                {{ preparation.temperature }}
+              </span>
+              }
+
+              @if (preparation.time) {
+              <span>
+                <strong>*Tiempo:</strong>
+                {{ preparation.time }}
+              </span>
+              }
+
+              @if (preparation.quantity) {
+              <span>
+                <strong>*Cantidad:</strong>
+                {{ preparation.quantity }}
+              </span>
+              }
+
+              @if (preparation.waterVolumeMl !== null) {
+              <span>
+                <strong>*Agua:</strong>
+                {{ preparation.waterVolumeMl }} ml
+              </span>
+              }
+            </div>
+            }
+          </div>
+
+          <div class="tea-card__actions">
+            <button type="button" class="favorite-button" [class.favorite-button--active]="isFavorite(tea.id)"
+              [attr.aria-pressed]="isFavorite(tea.id)" [attr.aria-label]="
+                      isFavorite(tea.id)
+                        ? 'Quitar de favoritos'
+                        : 'Añadir a favoritos'
+                    " (click)="toggleFavorite(tea.id)">
+              {{ isFavorite(tea.id) ? '★' : '☆' }}
+            </button>
+
+            <div class="basket-icon" aria-hidden="true">
+              <img src="/images/cesta.svg" alt="" />
+            </div>
+          </div>
+
+        </div>
+        }
+      </div>
+    </article>
+    }
+  </section>
+
+  }
+
+  @if (loading && teas.length > 0) {
+    <p class="catalog-feedback" role="status">Cargando más tés...</p>
+  }
+  @if (errorMessage && teas.length > 0) {
+    <section class="catalog-feedback catalog-feedback--error" role="alert">
+      <p>{{ errorMessage }}</p>
+      <button type="button" class="retry-button" (click)="retry()">Reintentar</button>
+    </section>
+  }
+  @if (pagination && pagination.page < pagination.totalPages) {
+    <div class="catalog-scroll-trigger" aria-hidden="true"></div>
+  }
+</main>
