@@ -92,12 +92,10 @@ export class Infusiones implements OnInit {
         response.data.forEach(item => this.cargarDetalle(item));
       },
 
-      error: () => {
-        if (this.infusiones.length === 0) {
-          this.errorMessage = 'No se pudieron cargar las infusiones.';
-        } else {
-          this.errorCargaMas = 'No se pudieron cargar más infusiones.';
-        }
+      error: (error: unknown) => {
+        console.error('Error al cargar el catálogo de tés:', error);
+        this.errorMessage =
+          'No se ha podido cargar el catálogo. Comprueba que el servidor esté funcionando e inténtalo de nuevo.';
 
         this.cargando = false;
         this.cdr.markForCheck();
