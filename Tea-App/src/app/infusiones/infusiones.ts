@@ -1,5 +1,5 @@
 
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef, HostListener } from '@angular/core';
 import { CatalogApi } from '../services/catalog-api';
 import {
   CatalogPagination,
@@ -25,6 +25,7 @@ export class Infusiones implements OnInit {
 
   cargando = false;
   errorMessage: string | null = null;
+  errorCargaMas: string | null = null;
 
   readonly pageSize = 9;
 
@@ -32,6 +33,21 @@ export class Infusiones implements OnInit {
 
   ngOnInit(): void {
     this.cargarInfusiones(1);
+  }
+
+  // Detecta cuándo el usuario llega cerca del final de la página
+  @HostListener('window:scroll')
+  onWindowScroll(): void {
+    if (
+      this.pagination &&
+      this.pagination.page < this.pagination.totalPages &&
+      !this.cargando &&
+      !this.errorCargaMas &&
+      window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 300
+    ) {
+      this.cargarInfusiones(this.pagination.page + 1);
+    }
   }
 
   // Comprueba si una infusión está en favoritos
@@ -50,27 +66,39 @@ export class Infusiones implements OnInit {
     }
   }
 
-  // Carga el listado de infusiones
+  // Carga las infusiones de una página
   cargarInfusiones(page: number): void {
     this.cargando = true;
     this.errorMessage = null;
+    this.errorCargaMas = null;
 
     this.catalogApi.getInfusions(page, this.pageSize).subscribe({
       next: response => {
-        this.pagination = response.pagination;
+        const nuevasInfusiones = response.data.map(
+          item => this.aInfusion(item)
+        );
 
-        // Mostramos primero los datos que devuelve el listado
-        this.infusiones = response.data.map(item => this.aInfusion(item));
+        // Añade las nuevas infusiones sin borrar las anteriores
+        this.infusiones = page === 1
+          ? nuevasInfusiones
+          : [...this.infusiones, ...nuevasInfusiones];
+
+        this.pagination = response.pagination;
 
         this.cargando = false;
         this.cdr.markForCheck();
 
-        // Después completamos los datos de cada infusión
+        // Completa los datos de cada infusión
         response.data.forEach(item => this.cargarDetalle(item));
       },
 
       error: () => {
-        this.errorMessage = 'No se pudieron cargar las infusiones.';
+        if (this.infusiones.length === 0) {
+          this.errorMessage = 'No se pudieron cargar las infusiones.';
+        } else {
+          this.errorCargaMas = 'No se pudieron cargar más infusiones.';
+        }
+
         this.cargando = false;
         this.cdr.markForCheck();
       }
@@ -133,26 +161,12 @@ export class Infusiones implements OnInit {
     }
   }
 
-  // Cambia a la página anterior
-  goToPreviousPage(): void {
-    if (this.pagination && this.pagination.page > 1 && !this.cargando) {
-      this.cargarInfusiones(this.pagination.page - 1);
-    }
-  }
-
-  // Cambia a la página siguiente
-  goToNextPage(): void {
-    if (
-      this.pagination &&
-      this.pagination.page < this.pagination.totalPages &&
-      !this.cargando
-    ) {
+  // Reintenta la carga si se produce un error
+  retry(): void {
+    if (this.infusiones.length === 0) {
+      this.cargarInfusiones(1);
+    } else if (this.pagination) {
       this.cargarInfusiones(this.pagination.page + 1);
     }
-  }
-
-  // Vuelve a intentar cargar las infusiones
-  retry(): void {
-    this.cargarInfusiones(this.pagination?.page ?? 1);
   }
 }
