@@ -312,6 +312,21 @@
   margin: 20px auto;
 }
 
+.retry-button{
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 20px;
+  background: var(--amarillo-principal);
+  color: var(--verde-oscuro);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.retry-button:hover{
+  background: var(--amarillo-oscuro);
+}
+
 .catalog-feedback--error {
   border: 1px solid #a83d32;
 }
@@ -324,7 +339,7 @@
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 600px) {
   .toolbar {
     flex-direction: column;
     align-items: stretch;
