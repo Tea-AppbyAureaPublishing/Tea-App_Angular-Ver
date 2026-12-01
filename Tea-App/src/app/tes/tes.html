@@ -4,11 +4,49 @@
     <p>Descubre variedades, beneficios y notas de cata.</p>
   </header>
 
-  @if (loading) {
-  <p class="catalog-feedback" role="status">
-    Cargando tés...
-  </p>
-  } @else if (errorMessage) {
+  <section class="catalog-toolbar" aria-label="Buscar y filtrar tés">
+    <label class="catalog-search">
+      <span class="visually-hidden">Buscar tés por nombre</span>
+      <input #searchInput type="search" [value]="searchTerm" placeholder="Busca por nombre"
+        (input)="onSearchChange(searchInput.value)" />
+      <span class="catalog-search__icon" aria-hidden="true">⌕</span>
+    </label>
+
+    <div class="catalog-toolbar__actions">
+      <div class="catalog-menu-wrap">
+        <button type="button" class="catalog-pill" [class.catalog-pill--active]="openPanel === 'filters'"
+          [attr.aria-expanded]="openPanel === 'filters'" (click)="togglePanel('filters')">
+          Filtros @if (activeFilterCount > 0) { <span class="catalog-pill__count">{{ activeFilterCount }}</span> }
+        </button>
+        @if (openPanel === 'filters') {
+          <div class="catalog-dropdown catalog-dropdown--filters">
+            <div class="catalog-dropdown__heading"><span>Refina tu búsqueda</span><button type="button" (click)="clearFilters()">Limpiar</button></div>
+            <div class="catalog-filter-group"><h3>Tipo de té</h3><div class="catalog-options">
+              @for (type of typeOptions; track type) { <label><input type="checkbox" [checked]="isSelected('types', type)" (change)="toggleFilter('types', type)" />{{ type }}</label> }
+            </div></div>
+            <div class="catalog-filter-group"><h3>Beneficios</h3><div class="catalog-options">
+              @for (benefit of benefitOptions; track benefit.code) { <label><input type="checkbox" [checked]="isSelected('benefits', benefit.code)" (change)="toggleFilter('benefits', benefit.code)" />{{ benefit.label }}</label> }
+            </div></div>
+            <div class="catalog-filter-group"><h3>Notas de cata</h3><div class="catalog-options">
+              @for (note of noteOptions; track note.code) { <label><input type="checkbox" [checked]="isSelected('notes', note.code)" (change)="toggleFilter('notes', note.code)" />{{ note.label }}</label> }
+            </div></div>
+          </div>
+        }
+      </div>
+      <div class="catalog-menu-wrap">
+        <button type="button" class="catalog-pill" [class.catalog-pill--active]="openPanel === 'sort'"
+          [attr.aria-expanded]="openPanel === 'sort'" (click)="togglePanel('sort')">Ordenados</button>
+        @if (openPanel === 'sort') {
+          <div class="catalog-dropdown catalog-dropdown--sort">
+            <button type="button" [class.is-selected]="sort === 'asc'" (click)="setSort('asc')">Nombre: A–Z</button>
+            <button type="button" [class.is-selected]="sort === 'desc'" (click)="setSort('desc')">Nombre: Z–A</button>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  @if (errorMessage && teas.length === 0) {
   <section class="catalog-feedback catalog-feedback--error" role="alert">
     <p>{{ errorMessage }}</p>
 
@@ -18,7 +56,8 @@
   </section>
   } @else if (teas.length === 0) {
   <p class="catalog-feedback">
-    No hay tés disponibles en este momento.
+    No se han encontrado tés con esos criterios.
+    <button type="button" class="retry-button" (click)="clearFilters()">Limpiar filtros</button>
   </p>
   } @else {
   <section class="tea-grid" aria-label="Listado de tés">
@@ -140,24 +179,18 @@
     }
   </section>
 
-  @if (pagination && pagination.totalPages > 1) {
-  <nav class="pagination" aria-label="Paginación del catálogo">
-    <button type="button" class="pagination__button" [disabled]="pagination.page <= 1 || loading"
-      (click)="goToPreviousPage()">
-      Anterior
-    </button>
-
-    <span>
-      Página {{ pagination.page }} de
-      {{ pagination.totalPages }}
-    </span>
-
-    <button type="button" class="pagination__button" [disabled]="
-            pagination.page >= pagination.totalPages || loading
-          " (click)="goToNextPage()">
-      Siguiente
-    </button>
-  </nav>
   }
+
+  @if (loading && teas.length > 0) {
+    <p class="catalog-feedback" role="status">Cargando más tés...</p>
+  }
+  @if (errorMessage && teas.length > 0) {
+    <section class="catalog-feedback catalog-feedback--error" role="alert">
+      <p>{{ errorMessage }}</p>
+      <button type="button" class="retry-button" (click)="retry()">Reintentar</button>
+    </section>
+  }
+  @if (pagination && pagination.page < pagination.totalPages) {
+    <div class="catalog-scroll-trigger" aria-hidden="true"></div>
   }
 </main>
