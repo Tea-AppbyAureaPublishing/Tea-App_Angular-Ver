@@ -10,7 +10,7 @@
   box-sizing: border-box;
   color: #ffffff;
 
-  
+
   /* 1. Tu color verde base oficial de fondo */
   background-color: var(--verde-claro);
 
@@ -191,6 +191,23 @@
   max-width: 650px;
   display: flex;
   justify-content: flex-end;
+}
+
+.btn-logout {
+  background-color: #d9534f;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-logout:hover {
+  background-color: #c9302c;
 }
 
 /* Modales (Editar perfil y Confirmar cierre de sesión) */

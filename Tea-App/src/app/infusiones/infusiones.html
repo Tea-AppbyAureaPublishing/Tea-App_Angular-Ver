@@ -1,59 +1,7 @@
 Ejemplo de Páginas para Tés
 <div class="page-container">
-  <header class="infusiones-header">
-    <h1>Listado de infusiones</h1>
-
-    <div class="toolbar">
-      <div class="search-box">
-        <input
-          type="text"
-          class="search-input"
-          placeholder="Busca por nombre"
-          [(ngModel)]="searchTerm"
-        />
-        <button type="button" class="search-btn" (click)="searchInfusiones()">
-          <img src="/images/search.svg" alt="" class="search-icon" aria-hidden="true" />
-        </button>
-      </div>
-
-      <div class="pill-controls">
-        <button type="button" class="pill-btn" (click)="toggleFiltros()">Filtros</button>
-        <button type="button" class="pill-btn" (click)="toggleOrden()">Ordenados</button>
-      </div>
-    </div>
-  </header>
-
-  <div id="card-container" class="card-container">
-    @if (cargando) {
-      @for (item of infusiones; track item.id) {
-        <article class="infusion-card">
-          <div class="card-body">
-
-            <h3 class="card-title">{{ item.nombre }}</h3>
-            <div class="card-ornament" aria-hidden="true"></div>
-            <div class="badge-container">
-              <span class="tipo-badge">Tipo: {{ item.tipo }}</span>
-            </div>
-            <div class="card-details">
-              <p><strong>Descripción:</strong> {{ item.descripcion }}</p>
-              <p><strong>Beneficios en Salud:</strong> {{ item.beneficios }}</p>
-              <p><strong>Nota de Cata:</strong> {{ item.notaDeCata }}</p>
-            </div>
-            <div class="prep-box">
-              <div class="prep-info">
-                <span class="prep-heading">Preparación</span>
-                <ul>
-                  <li><strong>Temperatura:</strong> {{ item.preparacion.temperatura }}</li>
-                  <li><strong>Tiempo:</strong> {{ item.preparacion.tiempo }}</li>
-                  <li><strong>Cantidad:</strong> {{ item.preparacion.cantidad }}</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </article>
-      } @empty {
-        <p>No se encontraron infusiones.</p>
-      }
-    }
+  <h1>Infusiones</h1>
+  <div class="page-card">
+    <p>Aquí irán las infusiones.</p>
   </div>
 </div>
