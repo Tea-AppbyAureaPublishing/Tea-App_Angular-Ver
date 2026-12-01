@@ -367,3 +367,141 @@
     transition: none;
   }
 }
+
+/* Las recomendaciones reutilizan las mismas proporciones y estilos de ficha del catálogo. */
+.home-recommendations { width: 100%; margin-top: 16px; }
+.home-recommendations__title { margin: 0 0 22px; color: var(--verde-oscuro); font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.7rem, 3vw, 2.2rem); text-align: center; }
+.home-recommendations__feedback { margin: 18px auto; color: var(--verde-oscuro); text-align: center; line-height: 1.6; }
+.home-recommendations__grid { margin: 0 auto; }
+.home-recommendations .tea-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 26px;
+  width: 100%;
+  max-width: 1240px;
+}
+.home-recommendations .tea-card {
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  border-radius: 24px;
+  background: var(--crema-tarjeta);
+  color: #171914;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.12);
+  text-align: left;
+}
+.home-recommendations .tea-card__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  min-width: 0;
+  padding: 24px;
+}
+.home-recommendations .tea-card h2 {
+  margin: 0;
+  color: var(--amarillo-principal);
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.home-recommendations .tea-card__ornament {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  object-fit: fill;
+  transform: none;
+}
+.home-recommendations .tea-card__type {
+  align-self: flex-start;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--verde-base);
+  color: var(--crema-tarjeta);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.home-recommendations .tea-card__description,
+.home-recommendations .tea-card__text {
+  margin: 0;
+  color: #171914;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.home-recommendations .tea-card__description strong,
+.home-recommendations .tea-card__text strong { font-weight: 700; }
+.home-recommendations .tea-card__preparation {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding: 12px 15px;
+  border-radius: 19px;
+  background: #788f72;
+  color: white;
+}
+.home-recommendations .tea-card__preparations {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.home-recommendations .preparation-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  font-size: 0.83rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.home-recommendations .preparation-item + .preparation-item {
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
+}
+.home-recommendations .preparation-title { margin-bottom: 2px; font-size: 0.9rem; font-weight: 600; }
+.home-recommendations .primary-label { display: inline-block; margin-left: 5px; font-size: 0.72rem; font-weight: 400; opacity: 0.9; }
+.home-recommendations .tea-card__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+  flex-shrink: 0;
+  gap: 8px;
+}
+.home-recommendations .favorite-button {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #28372b;
+  font-size: 2.5rem;
+  line-height: 1;
+}
+.home-recommendations .basket-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #f4b400;
+}
+.home-recommendations .basket-icon img { width: 27px; height: 27px; object-fit: contain; }
+@media (max-width: 950px) {
+  .home-recommendations .tea-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+}
+@media (max-width: 640px) {
+  .home-recommendations .tea-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .home-recommendations .tea-card__content { padding: 21px; }
+}
