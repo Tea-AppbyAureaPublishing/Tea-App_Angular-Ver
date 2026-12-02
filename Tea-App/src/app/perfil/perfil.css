@@ -10,7 +10,7 @@
   box-sizing: border-box;
   color: #ffffff;
 
-  
+
   /* 1. Tu color verde base oficial de fondo */
   background-color: var(--verde-claro);
 
@@ -114,7 +114,16 @@
 }
 
 .btn-edit:hover {
-  background-color: var(--verde-bosque);
+  background-color: var(--verde-cerrar-sesion);
+}
+
+.button-container {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  max-width: 650px;
+  margin-bottom: 20px;
+  gap: 20px;
 }
 
 /* Pestañas de navegación interna */
@@ -185,7 +194,7 @@
 }
 
 .btn-logout {
-  background-color: var(--verde-oscuro);
+  background-color: #d9534f;
   color: white;
   border: none;
   padding: 12px 20px;
@@ -198,7 +207,7 @@
 }
 
 .btn-logout:hover {
-  background-color: var(--verde-cerrar-sesion); /* Verde más claro con transparencia */
+  background-color: #c9302c;
 }
 
 /* Modales (Editar perfil y Confirmar cierre de sesión) */

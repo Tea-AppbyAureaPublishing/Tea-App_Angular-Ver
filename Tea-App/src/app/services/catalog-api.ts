@@ -2,17 +2,9 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { CatalogListResponse, TeaCatalogItem } from '../models/catalog.models';
+import { CatalogListResponse, InfusionCatalogItem, TeaCatalogItem } from '../models/catalog.models';
 
-export interface InfusionCatalogItem {
-  id: number;
-  name: string;
-  description: string | null;
-  type?: { id: number; name: string } | null;
-  benefits: { code: string; label: string }[];
-  tastingNotes: { code: string; label: string }[];
-  preparations?: TeaCatalogItem['preparations'];
-}
+export type { InfusionCatalogItem } from '../models/catalog.models';
 
 const API_URL = 'http://localhost:3000/api';
 
@@ -24,6 +16,11 @@ export interface TeaCatalogFilters {
   sort?: 'asc' | 'desc';
 }
 
+export interface InfusionCatalogFilters {
+  benefits?: string[];
+  notes?: string[];
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -33,17 +30,25 @@ export class CatalogApi {
   getInfusions(
     page: number = 1,
     limit: number = 9,
-    filters: Pick<TeaCatalogFilters, 'benefits' | 'notes' | 'sort'> = {},
+    filters: InfusionCatalogFilters = {},
   ): Observable<CatalogListResponse<InfusionCatalogItem>> {
-    let params = new HttpParams()
-      .set('page', page.toString())
-      .set('limit', limit.toString());
+    let params = new HttpParams().set('page', page.toString()).set('limit', limit.toString());
 
-    if (filters.benefits?.length) params = params.set('benefits', filters.benefits.join(','));
-    if (filters.notes?.length) params = params.set('notes', filters.notes.join(','));
-    if (filters.sort) params = params.set('sort', filters.sort);
+    if (filters.benefits?.length) {
+      params = params.set('benefits', filters.benefits.join(','));
+    }
 
-    return this.http.get<CatalogListResponse<InfusionCatalogItem>>(`${API_URL}/infusions`, { params });
+    if (filters.notes?.length) {
+      params = params.set('notes', filters.notes.join(','));
+    }
+
+    return this.http.get<CatalogListResponse<InfusionCatalogItem>>(`${API_URL}/infusions`, {
+      params,
+    });
+  }
+
+  getInfusionById(id: number): Observable<InfusionCatalogItem> {
+    return this.http.get<InfusionCatalogItem>(`${API_URL}/infusions/${id}`);
   }
 
   getTeas(
@@ -51,16 +56,29 @@ export class CatalogApi {
     limit: number = 9,
     filters: TeaCatalogFilters = {},
   ): Observable<CatalogListResponse<TeaCatalogItem>> {
-    let params = new HttpParams()
-      .set('page', page.toString())
-      .set('limit', limit.toString());
+    let params = new HttpParams().set('page', page.toString()).set('limit', limit.toString());
 
     const search = filters.search?.trim();
-    if (search) params = params.set('search', search);
-    if (filters.types?.length) params = params.set('types', filters.types.join(','));
-    if (filters.benefits?.length) params = params.set('benefits', filters.benefits.join(','));
-    if (filters.notes?.length) params = params.set('notes', filters.notes.join(','));
-    if (filters.sort) params = params.set('sort', filters.sort);
+
+    if (search) {
+      params = params.set('search', search);
+    }
+
+    if (filters.types?.length) {
+      params = params.set('types', filters.types.join(','));
+    }
+
+    if (filters.benefits?.length) {
+      params = params.set('benefits', filters.benefits.join(','));
+    }
+
+    if (filters.notes?.length) {
+      params = params.set('notes', filters.notes.join(','));
+    }
+
+    if (filters.sort) {
+      params = params.set('sort', filters.sort);
+    }
 
     return this.http.get<CatalogListResponse<TeaCatalogItem>>(`${API_URL}/teas`, { params });
   }

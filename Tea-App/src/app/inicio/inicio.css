@@ -369,10 +369,26 @@
 }
 
 /* Las recomendaciones reutilizan las mismas proporciones y estilos de ficha del catálogo. */
-.home-recommendations { width: 100%; margin-top: 16px; }
-.home-recommendations__title { margin: 0 0 22px; color: var(--verde-oscuro); font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.7rem, 3vw, 2.2rem); text-align: center; }
-.home-recommendations__feedback { margin: 18px auto; color: var(--verde-oscuro); text-align: center; line-height: 1.6; }
-.home-recommendations__grid { margin: 0 auto; }
+.home-recommendations {
+  width: 100%;
+  margin-top: 16px;
+}
+.home-recommendations__title {
+  margin: 0 0 22px;
+  color: var(--verde-oscuro);
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(1.7rem, 3vw, 2.2rem);
+  text-align: center;
+}
+.home-recommendations__feedback {
+  margin: 18px auto;
+  color: var(--verde-oscuro);
+  text-align: center;
+  line-height: 1.6;
+}
+.home-recommendations__grid {
+  margin: 0 auto;
+}
 .home-recommendations .tea-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -436,7 +452,9 @@
   overflow-wrap: anywhere;
 }
 .home-recommendations .tea-card__description strong,
-.home-recommendations .tea-card__text strong { font-weight: 700; }
+.home-recommendations .tea-card__text strong {
+  font-weight: 700;
+}
 .home-recommendations .tea-card__preparation {
   display: flex;
   align-items: stretch;
@@ -468,8 +486,18 @@
   padding-top: 10px;
   border-top: 1px solid rgba(255, 255, 255, 0.35);
 }
-.home-recommendations .preparation-title { margin-bottom: 2px; font-size: 0.9rem; font-weight: 600; }
-.home-recommendations .primary-label { display: inline-block; margin-left: 5px; font-size: 0.72rem; font-weight: 400; opacity: 0.9; }
+.home-recommendations .preparation-title {
+  margin-bottom: 2px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.home-recommendations .primary-label {
+  display: inline-block;
+  margin-left: 5px;
+  font-size: 0.72rem;
+  font-weight: 400;
+  opacity: 0.9;
+}
 .home-recommendations .tea-card__actions {
   display: flex;
   flex-direction: column;
@@ -497,11 +525,23 @@
   border-radius: 50%;
   background: #f4b400;
 }
-.home-recommendations .basket-icon img { width: 27px; height: 27px; object-fit: contain; }
+.home-recommendations .basket-icon img {
+  width: 27px;
+  height: 27px;
+  object-fit: contain;
+}
 @media (max-width: 950px) {
-  .home-recommendations .tea-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .home-recommendations .tea-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
 }
 @media (max-width: 640px) {
-  .home-recommendations .tea-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  .home-recommendations .tea-card__content { padding: 21px; }
+  .home-recommendations .tea-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .home-recommendations .tea-card__content {
+    padding: 21px;
+  }
 }

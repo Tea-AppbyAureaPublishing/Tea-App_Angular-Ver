@@ -1,24 +1,140 @@
-<div class="page-container">
+
+<main class="page-container">
   <header class="infusiones-header">
     <h1>Listado de infusiones</h1>
-
-    <div class="toolbar">
-      <div class="pill-controls">
-        <button type="button" class="pill-btn" (click)="toggleFiltros()">Filtros</button>
-        <button type="button" class="pill-btn" (click)="toggleOrden()">Ordenados</button>
-      </div>
-
+    <!--<div class="toolbar">
       <div class="search-box">
         <input
           type="text"
           class="search-input"
           placeholder="Busca por nombre"
-          [(ngModel)]="searchTerm"
+          [ngModel]="searchTerm"
+          (ngModelChange)="searchTerm = $event; searchInfusiones()"
+          (keyup.enter)="searchInfusiones()"
         />
         <button type="button" class="search-btn" (click)="searchInfusiones()">
-          <img src="/images/search.svg" alt="" class="search-icon" aria-hidden="true" />
+          <img src="/images/search.svg" alt="Buscar" class="search-icon" />
         </button>
       </div>
-    </div>
+
+      <div class="pill-controls">
+        <button type="button" class="pill-btn" (click)="toggleFiltros()">Filtros</button>
+        <button type="button" class="pill-btn" (click)="toggleOrden()">
+          Ordenados {{ ordenAscendente ? 'A–Z' : 'Z–A' }}
+        </button>
+      </div>
+    </div>-->
   </header>
-</div>
+
+  @if (cargando && infusiones.length === 0) {
+    <p class="catalog-feedback" role="status">
+      Cargando infusiones...
+    </p>
+  } @else if (errorMessage) {
+    <section class="catalog-feedback catalog-feedback--error" role="alert">
+      <p>{{ errorMessage }}</p>
+
+      <button type="button" class="retry-button" (click)="retry()">
+        Reintentar
+      </button>
+    </section>
+  } @else if (infusiones.length === 0) {
+    <p class="catalog-feedback">
+      No hay infusiones disponibles en este momento.
+    </p>
+  } @else {
+    <section class="card-container" aria-label="Listado de infusiones">
+      @for (item of infusiones; track item.id) {
+        <article class="infusion-card">
+          <div class="card-body">
+
+            <h2 class="card-title">{{ item.nombre }}</h2>
+
+            <div class="card-ornament" aria-hidden="true"></div>
+
+            @if (item.tipo) {
+              <div class="badge-container">
+                <span class="tipo-badge">{{ item.tipo }}</span>
+              </div>
+            }
+
+            <div class="card-details">
+              @if (item.descripcion) {
+                <p>
+                  <strong>Descripción:</strong>
+                  {{ item.descripcion }}
+                </p>
+              }
+
+              @if (item.beneficios) {
+                <p>
+                  <strong>Beneficios en Salud:</strong>
+                  {{ item.beneficios }}
+                </p>
+              }
+
+              @if (item.notaDeCata) {
+                <p>
+                  <strong>Nota de Cata:</strong>
+                  {{ item.notaDeCata }}
+                </p>
+              }
+            </div>
+
+            <div class="prep-box">
+              <div class="prep-info">
+                <span class="prep-heading">Preparación</span>
+
+                <ul>
+                  <li><strong>Temperatura:</strong> {{ item.preparacion.temperatura }}</li>
+                  <li><strong>Tiempo:</strong> {{ item.preparacion.tiempo }}</li>
+                  <li><strong>Cantidad:</strong> {{ item.preparacion.cantidad }}</li>
+                </ul>
+              </div>
+
+              <div class="infusions-card__actions">
+                <button
+                  type="button" class="favorite-button"
+                  [class.favorite-button--active]="isFavorite(item.id)"
+                  [attr.aria-pressed]="isFavorite(item.id)" [attr.aria-label]="
+                          isFavorite(item.id)
+                            ? 'Quitar de favoritos'
+                            : 'Añadir a favoritos'
+                        " (click)="toggleFavorite(item.id)">
+                  {{ isFavorite(item.id) ? '★' : '☆' }}
+                </button>
+
+                <div class="basket-icon" aria-hidden="true">
+                  <img src="/images/cesta.svg" alt="" />
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </article>
+      }
+    </section>
+
+    @if (cargando) {
+      <p class="catalog-feedback" role="status">
+        Cargando más infusiones...
+      </p>
+    }
+
+    @if (errorCargaMas) {
+      <section class="catalog-feedback catalog-feedback--error" role="alert">
+        <p>{{ errorCargaMas }}</p>
+
+        <button type="button" class="retry-button" (click)="retry()">
+          Reintentar
+        </button>
+      </section>
+    }
+
+    @if (pagination && pagination.page === pagination.totalPages && !cargando) {
+      <p class="catalog-feedback">
+        Has llegado al final del catálogo.
+      </p>
+    }
+  }
+</main>
