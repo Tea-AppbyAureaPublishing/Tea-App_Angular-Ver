@@ -78,11 +78,9 @@ export interface InfusionListadoApi {
   tastingNotes: CatalogTastingNote[];
 }
 
-
 export interface InfusionPreparacionApi extends TeaPreparationSummary {
   instructions: string | null;
 }
-
 
 export interface InfusionDetalleApi extends InfusionListadoApi {
   description: string;
@@ -90,5 +88,34 @@ export interface InfusionDetalleApi extends InfusionListadoApi {
   preparations: InfusionPreparacionApi[];
 }
 
-
 export type InfusionListadoResponse = CatalogListResponse<InfusionListadoApi>;
+
+/**
+ * Preparación devuelta por GET /api/infusions.
+ * No incluye waterVolumeMl porque el backend no lo devuelve.
+ */
+export interface InfusionPreparationApi {
+  id: number;
+  name: string;
+  method: string | null;
+  temperature: string | null;
+  time: string | null;
+  quantity: string | null;
+  instructions: string | null;
+  isPrimary: boolean;
+}
+
+/**
+ * Elemento del catálogo público de infusiones.
+ */
+export interface InfusionCatalogItem {
+  id: number;
+  name: string;
+  description: string | null;
+  botanicalName: string | null;
+  plantParts: string[];
+  safetyNotes: string | null;
+  benefits: CatalogBenefit[];
+  tastingNotes: CatalogTastingNote[];
+  preparations: InfusionPreparationApi[];
+}

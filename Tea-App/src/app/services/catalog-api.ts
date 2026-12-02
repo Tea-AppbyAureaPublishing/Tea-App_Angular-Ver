@@ -2,9 +2,24 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import {  CatalogListResponse,  TeaCatalogItem,  InfusionListadoResponse,  InfusionDetalleApi} from '../models/catalog.models';
+import { CatalogListResponse, InfusionCatalogItem, TeaCatalogItem } from '../models/catalog.models';
+
+export type { InfusionCatalogItem } from '../models/catalog.models';
 
 const API_URL = 'http://localhost:3000/api';
+
+export interface TeaCatalogFilters {
+  search?: string;
+  types?: string[];
+  benefits?: string[];
+  notes?: string[];
+  sort?: 'asc' | 'desc';
+}
+
+export interface InfusionCatalogFilters {
+  benefits?: string[];
+  notes?: string[];
+}
 
 @Injectable({
   providedIn: 'root',
@@ -12,20 +27,59 @@ const API_URL = 'http://localhost:3000/api';
 export class CatalogApi {
   private readonly http = inject(HttpClient);
 
-  getTeas(page: number = 1, limit: number = 9): Observable<CatalogListResponse<TeaCatalogItem>> {
-    const params = new HttpParams().set('page', page.toString()).set('limit', limit.toString());
+  getInfusions(
+    page: number = 1,
+    limit: number = 9,
+    filters: InfusionCatalogFilters = {},
+  ): Observable<CatalogListResponse<InfusionCatalogItem>> {
+    let params = new HttpParams().set('page', page.toString()).set('limit', limit.toString());
+
+    if (filters.benefits?.length) {
+      params = params.set('benefits', filters.benefits.join(','));
+    }
+
+    if (filters.notes?.length) {
+      params = params.set('notes', filters.notes.join(','));
+    }
+
+    return this.http.get<CatalogListResponse<InfusionCatalogItem>>(`${API_URL}/infusions`, {
+      params,
+    });
+  }
+
+  getInfusionById(id: number): Observable<InfusionCatalogItem> {
+    return this.http.get<InfusionCatalogItem>(`${API_URL}/infusions/${id}`);
+  }
+
+  getTeas(
+    page: number = 1,
+    limit: number = 9,
+    filters: TeaCatalogFilters = {},
+  ): Observable<CatalogListResponse<TeaCatalogItem>> {
+    let params = new HttpParams().set('page', page.toString()).set('limit', limit.toString());
+
+    const search = filters.search?.trim();
+
+    if (search) {
+      params = params.set('search', search);
+    }
+
+    if (filters.types?.length) {
+      params = params.set('types', filters.types.join(','));
+    }
+
+    if (filters.benefits?.length) {
+      params = params.set('benefits', filters.benefits.join(','));
+    }
+
+    if (filters.notes?.length) {
+      params = params.set('notes', filters.notes.join(','));
+    }
+
+    if (filters.sort) {
+      params = params.set('sort', filters.sort);
+    }
 
     return this.http.get<CatalogListResponse<TeaCatalogItem>>(`${API_URL}/teas`, { params });
   }
-
-  // INFUSIONES: obtener el listado
-  getInfusions(page: number, limit: number) {
-  return this.http.get<InfusionListadoResponse>(`${API_URL}/infusions?page=${page}&limit=${limit}`);
-}
-
-  // INFUSIONES: obtener el detalle por ID
-  getInfusionById(id: number): Observable<InfusionDetalleApi> {
-    return this.http.get<InfusionDetalleApi>(`${API_URL}/teas/${id}`);
-  }
-
 }

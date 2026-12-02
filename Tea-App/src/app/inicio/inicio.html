@@ -158,8 +158,105 @@
       </ul>
     </article>
 
-    <button class="home-search-button" type="button">
-      Buscar
+    <button class="home-search-button" type="button" (click)="search()" [disabled]="loadingRecommendations">
+      {{ loadingRecommendations ? 'Buscando...' : 'Buscar' }}
     </button>
+
+    @if (hasSearched) {
+    <section class="home-recommendations" aria-labelledby="recommendations-title">
+      <h2 id="recommendations-title" class="home-recommendations__title">Recomendaciones para ti</h2>
+      @if (loadingRecommendations) {
+      <p class="home-recommendations__feedback" role="status">Buscando tés e infusiones que encajen contigo...</p>
+      } @else if (recommendations.length > 0) {
+      <div class="tea-grid home-recommendations__grid" aria-label="Tés e infusiones recomendados">
+        @for (item of recommendations; track trackRecommendation($index, item)) {
+        <article class="tea-card">
+          <div class="tea-card__content">
+            <h2>{{ item.name }}</h2>
+
+            <img class="tea-card__ornament" src="/images/ornamento.svg" alt="" aria-hidden="true" />
+
+            <p class="tea-card__type">
+              @if (isTea(item)) {
+              Tipo: {{ item.type.name }}
+              } @else {
+              Infusión
+              }
+            </p>
+
+            @if (item.description) {
+            <p class="tea-card__description">
+              <strong>Descripción:</strong>
+              {{ item.description }}
+            </p>
+            }
+
+            @if (item.benefits.length > 0) {
+            <p class="tea-card__text">
+              <strong>Beneficios en Salud:</strong>
+              @for (benefit of item.benefits; track benefit.code; let last = $last) {
+              {{ benefit.label }}@if (!last) {, }
+              }
+            </p>
+            }
+
+            @if (item.tastingNotes.length > 0) {
+            <p class="tea-card__text">
+              <strong>Nota de Cata:</strong>
+              @for (note of item.tastingNotes; track note.code; let last = $last) {
+              {{ note.label }}@if (!last) {, }
+              }
+            </p>
+            }
+
+            @if ((item.preparations?.length ?? 0) > 0) {
+            <div class="tea-card__preparation">
+              <div class="tea-card__preparations">
+                @for (preparation of item.preparations; track preparation.id) {
+                <div class="preparation-item">
+                  <span class="preparation-title">
+                    {{ preparation.name || 'Preparación' }}
+                    @if (preparation.isPrimary) {
+                    <span class="primary-label">Principal</span>
+                    }
+                  </span>
+
+                  @if (preparation.temperature) {
+                  <span><strong>*Temperatura:</strong> {{ preparation.temperature }}</span>
+                  }
+                  @if (preparation.time) {
+                  <span><strong>*Tiempo:</strong> {{ preparation.time }}</span>
+                  }
+                  @if (preparation.quantity) {
+                  <span><strong>*Cantidad:</strong> {{ preparation.quantity }}</span>
+                  }
+                  @if (isTeaPreparation(preparation) && preparation.waterVolumeMl != null) {
+                  <span>
+                    <strong>*Agua:</strong> {{ preparation.waterVolumeMl }} ml
+                  </span>
+                  }
+                </div>
+                }
+              </div>
+
+              <div class="tea-card__actions">
+                <span class="favorite-button" aria-hidden="true">☆</span>
+                <div class="basket-icon" aria-hidden="true">
+                  <img src="/images/cesta.svg" alt="" />
+                </div>
+              </div>
+            </div>
+            }
+          </div>
+        </article>
+        }
+      </div>
+      } @else {
+      <p class="home-recommendations__feedback">No hemos encontrado coincidencias con esas preferencias. Prueba a
+        cambiar los beneficios o las notas de cata.</p>
+      }
+      @if (recommendationError) { <p class="home-recommendations__feedback" role="alert">{{ recommendationError }}</p> }
+    </section>
+    }
   </section>
 </main>
