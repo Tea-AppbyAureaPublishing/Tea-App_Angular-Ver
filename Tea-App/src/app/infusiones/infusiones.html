@@ -2,28 +2,45 @@
 <main class="page-container">
   <header class="infusiones-header">
     <h1>Listado de infusiones</h1>
-    <!--<div class="toolbar">
-      <div class="search-box">
-        <input
-          type="text"
-          class="search-input"
-          placeholder="Busca por nombre"
-          [ngModel]="searchTerm"
-          (ngModelChange)="searchTerm = $event; searchInfusiones()"
-          (keyup.enter)="searchInfusiones()"
-        />
-        <button type="button" class="search-btn" (click)="searchInfusiones()">
-          <img src="/images/search.svg" alt="Buscar" class="search-icon" />
-        </button>
-      </div>
 
-      <div class="pill-controls">
-        <button type="button" class="pill-btn" (click)="toggleFiltros()">Filtros</button>
-        <button type="button" class="pill-btn" (click)="toggleOrden()">
-          Ordenados {{ ordenAscendente ? 'A–Z' : 'Z–A' }}
-        </button>
+    <section class="catalog-toolbar" aria-label="Buscar y filtrar tés">
+      <label class="catalog-search">
+        <span class="visually-hidden">Buscar infusiones por nombre</span>
+        <input #searchInput type="search" [value]="searchTerm" placeholder="Busca por nombre"
+          (input)="onSearchChange(searchInput.value)" />
+        <span class="catalog-search__icon" aria-hidden="true">⌕</span>
+      </label>
+      <div class="catalog-toolbar__actions">
+        <div class="catalog-menu-wrap">
+          <button type="button" class="catalog-pill" [class.catalog-pill--active]="openPanel === 'filters'"
+            [attr.aria-expanded]="openPanel === 'filters'" (click)="togglePanel('filters')">
+            Filtros @if (activeFilterCount > 0) { <span class="catalog-pill__count">{{ activeFilterCount }}</span> }
+          </button>
+          @if (openPanel === 'filters') {
+            <div class="catalog-dropdown catalog-dropdown--filters">
+              <div class="catalog-dropdown__heading"><span>Refina tu búsqueda</span><button type="button" (click)="clearFilters()">Limpiar</button></div>
+              <div class="catalog-filter-group"><h3>Beneficios</h3><div class="catalog-options">
+                @for (benefit of benefitOptions; track benefit.code) { <label><input type="checkbox" [checked]="isSelected('benefits', benefit.code)" (change)="toggleFilter('benefits', benefit.code)" />{{ benefit.label }}</label> }
+              </div></div>
+              <div class="catalog-filter-group"><h3>Notas de cata</h3><div class="catalog-options">
+                @for (note of noteOptions; track note.code) { <label><input type="checkbox" [checked]="isSelected('notes', note.code)" (change)="toggleFilter('notes', note.code)" />{{ note.label }}</label> }
+              </div></div>
+            </div>
+          }
+        </div>
+
+        <div class="catalog-menu-wrap">
+          <button type="button" class="catalog-pill" [class.catalog-pill--active]="openPanel === 'sort'"
+            [attr.aria-expanded]="openPanel === 'sort'" (click)="togglePanel('sort')">Ordenados</button>
+          @if (openPanel === 'sort') {
+            <div class="catalog-dropdown catalog-dropdown--sort">
+              <button type="button" [class.is-selected]="sort === 'asc'" (click)="setSort('asc')">Nombre: A–Z</button>
+              <button type="button" [class.is-selected]="sort === 'desc'" (click)="setSort('desc')">Nombre: Z–A</button>
+            </div>
+          }
+        </div>
       </div>
-    </div>-->
+    </section>
   </header>
 
   @if (cargando && infusiones.length === 0) {
@@ -119,16 +136,6 @@
       <p class="catalog-feedback" role="status">
         Cargando más infusiones...
       </p>
-    }
-
-    @if (errorCargaMas) {
-      <section class="catalog-feedback catalog-feedback--error" role="alert">
-        <p>{{ errorCargaMas }}</p>
-
-        <button type="button" class="retry-button" (click)="retry()">
-          Reintentar
-        </button>
-      </section>
     }
 
     @if (pagination && pagination.page === pagination.totalPages && !cargando) {
