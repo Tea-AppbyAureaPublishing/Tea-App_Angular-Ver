@@ -1,46 +1,80 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { Auth } from '../services/auth';
+
+import { Auth, User } from '../services/auth';
 
 @Component({
   selector: 'app-perfil',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './perfil.html',
-  styleUrl: './perfil.css'
+  styleUrl: './perfil.css',
 })
-export class Perfil {
-  // Datos del usuario (simulados por ahora)
+export class Perfil implements OnInit {
   user = {
-    nombre: 'Nombre de usuario',
-    email: 'correo@ejemplo.com',
-    avatar: 'assets/images/user-avatar.png'
+    nombre: '',
+    email: '',
+    avatar: '/images/favicon.svg',
   };
 
-  // Formulario de edición
-  isEditing: boolean = false;
+  isLoading = true;
+  errorMessage = '';
+
+  isEditing = false;
+
   editForm = {
     nombre: '',
     email: '',
     password: '',
-    confirmPassword: ''
+    confirmPassword: '',
   };
 
-  // Modal de cierre de sesión
-  showLogoutModal: boolean = false;
+  showLogoutModal = false;
 
-  constructor(private router: Router, private auth: Auth) {}
+  constructor(
+    private router: Router,
+    private auth: Auth,
+  ) {}
 
-  // Control de edición
+  ngOnInit(): void {
+    this.loadProfile();
+  }
+
+  loadProfile(): void {
+    this.isLoading = true;
+    this.errorMessage = '';
+
+    this.auth.getProfile().subscribe({
+      next: (user: User) => {
+        this.user.nombre = user.name;
+        this.user.email = user.email;
+        this.isLoading = false;
+      },
+
+      error: (error) => {
+        this.isLoading = false;
+
+        if (error.status === 401) {
+          this.auth.logout();
+          this.router.navigate(['/login']);
+          return;
+        }
+
+        this.errorMessage = 'No se ha podido cargar tu perfil. Inténtalo de nuevo.';
+      },
+    });
+  }
+
   openEditModal(): void {
     this.editForm = {
       nombre: this.user.nombre,
       email: this.user.email,
       password: '',
-      confirmPassword: ''
+      confirmPassword: '',
     };
+
     this.isEditing = true;
   }
 
@@ -53,12 +87,13 @@ export class Perfil {
       alert('Las contraseñas no coinciden');
       return;
     }
+
+    // La actualización real se implementará en la siguiente fase.
     this.user.nombre = this.editForm.nombre;
     this.user.email = this.editForm.email;
     this.isEditing = false;
   }
 
-  // Control de cierre de sesión (TEA-76)
   openLogoutModal(): void {
     this.showLogoutModal = true;
   }
