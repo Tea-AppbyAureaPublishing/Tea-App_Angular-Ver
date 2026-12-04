@@ -4,9 +4,11 @@ import { Observable } from 'rxjs';
 
 import { CatalogListResponse, InfusionCatalogItem, TeaCatalogItem } from '../models/catalog.models';
 
+import { environment } from '../../environments/environment';
+
 export type { InfusionCatalogItem } from '../models/catalog.models';
 
-const API_URL = 'http://localhost:3000/api';
+const API_URL = environment.apiUrl;
 
 export interface TeaCatalogFilters {
   search?: string;
