@@ -1,8 +1,15 @@
 <div class="perfil-container">
   <h1>Mi perfil</h1>
+  <div *ngIf="isLoading" class="profile-status">
+    Cargando tu perfil...
+  </div>
+
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
 
   <!-- Tarjeta principal del usuario -->
-  <div class="user-card">
+  <div class="user-card" *ngIf="!isLoading && !errorMessage">
     <div class="logo-container">
       <img src="/images/favicon.svg" alt="Logo Tea-App" class="logo-img">
     </div>
@@ -47,7 +54,8 @@
       </div>
       <div class="form-group">
         <label>Repetir contraseña</label>
-        <input type="password" [(ngModel)]="editForm.confirmPassword" name="confirmPassword" required placeholder="Repite la contraseña">
+        <input type="password" [(ngModel)]="editForm.confirmPassword" name="confirmPassword" required
+          placeholder="Repite la contraseña">
       </div>
 
       <div class="modal-actions">

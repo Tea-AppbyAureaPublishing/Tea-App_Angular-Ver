@@ -3,7 +3,6 @@
   <div class="welcome-header">
     <h1>Bienvenido a Tea-App</h1>
     <div class="logo-container">
-      <!-- Ajusta la ruta a la de tu logo -->
       <img src="/images/favicon.svg" alt="Logo Tea-App" class="logo-img">
     </div>
   </div>
@@ -12,14 +11,10 @@
     <h2>Crear Cuenta</h2>
 
     <form class="form-container" [formGroup]="registerForm" (ngSubmit)="onRegister()">
+
       <div class="form-group">
         <label for="name">Nombre</label>
         <input id="name" type="text" formControlName="name" placeholder="Tu nombre">
-      </div>
-
-      <div class="form-group">
-        <label for="username">Nombre de usuario</label>
-        <input id="username" type="text" formControlName="username" placeholder="Tu usuario">
       </div>
 
       <div class="form-group">
@@ -29,24 +24,33 @@
 
       <div class="form-group">
         <label for="password">Contraseña</label>
-        <input id="password" type="password" formControlName="password" placeholder="••••••••">
+        <input id="password" type="password" formControlName="password" placeholder="Mínimo 8 caracteres">
       </div>
 
       <div class="form-group">
         <label for="confirmPassword">Repetir contraseña</label>
-        <input id="confirmPassword" type="password" formControlName="confirmPassword" placeholder="••••••••">
+        <input id="confirmPassword" type="password" formControlName="confirmPassword"
+          placeholder="Repite tu contraseña">
       </div>
 
-      <p class="error-text" *ngIf="registerForm.errors?.['mismatch'] && registerForm.get('confirmPassword')?.touched">
+      <p class="error-text" *ngIf="registerForm.errors?.['mismatch']
+          && registerForm.get('confirmPassword')?.touched">
         Las contraseñas no coinciden.
       </p>
 
-      <button type="submit" [disabled]="registerForm.invalid" class="btn-amarillo">
-        Crear cuenta
+      <p class="error-text" *ngIf="errorMessage()">
+        {{ errorMessage() }}
+      </p>
+
+      <button type="submit" [disabled]="registerForm.invalid || loading()" class="btn-amarillo">
+        {{ loading() ? 'Creando cuenta...' : 'Crear cuenta' }}
       </button>
+
     </form>
 
-    <a routerLink="/login" class="register-link">¿Ya tienes cuenta? Inicia sesión</a>
+    <a routerLink="/login" class="register-link">
+      ¿Ya tienes cuenta? Inicia sesión
+    </a>
   </div>
 
 </div>
