@@ -2,12 +2,14 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { Observable, delay, of, switchMap, tap, throwError, timer } from 'rxjs';
+import { environment } from '../../environments/environment';
 
-const API_URL = 'http://localhost:3000/api';
+const API_URL = environment.apiUrl;
 const TOKEN_KEY = 'tea_token';
-// true  = datos simulados (no hace falta backend)
-// false = backend real
-const USE_SIMULATED_DATA = true;
+
+// En desarrollo utilizamos datos simulados.
+// En producción utilizamos el backend real.
+const USE_SIMULATED_DATA = !environment.production;
 
 export interface RegisterData {
   name: string;
@@ -44,29 +46,27 @@ const SIMULATED_USERS: SimulatedUser[] = [
     name: 'Karol',
     email: 'karol@example.com',
     password: 'password123',
-    createdAt: '2026-11-11T12:00:00.000Z'
+    createdAt: '2026-11-11T12:00:00.000Z',
   },
   {
     id: 2,
     name: 'Jazmin',
     email: 'jazmin@example.com',
     password: 'password123',
-    createdAt: '2026-11-11T12:00:00.000Z'
-  }
+    createdAt: '2026-11-11T12:00:00.000Z',
+  },
 ];
 
 @Injectable({ providedIn: 'root' })
 export class Auth {
-  constructor(private http: HttpClient) {
-    this.logout(); // Limpiar token al iniciar la app
-  }
+  constructor(private http: HttpClient) {}
 
   register(data: RegisterData): Observable<AuthResponse> {
     const request$ = USE_SIMULATED_DATA
       ? this.simulatedRegister(data)
       : this.http.post<AuthResponse>(`${API_URL}/auth/register`, data);
 
-    return request$.pipe(tap(res => this.saveToken(res.token)));
+    return request$.pipe(tap((res) => this.saveToken(res.token)));
   }
 
   login(data: LoginData): Observable<AuthResponse> {
@@ -74,7 +74,7 @@ export class Auth {
       ? this.simulatedLogin(data)
       : this.http.post<AuthResponse>(`${API_URL}/auth/login`, data);
 
-    return request$.pipe(tap(res => this.saveToken(res.token)));
+    return request$.pipe(tap((res) => this.saveToken(res.token)));
   }
 
   getProfile(): Observable<User> {
@@ -82,7 +82,7 @@ export class Auth {
       return this.simulatedProfile();
     }
     const headers = new HttpHeaders({
-      Authorization: `Bearer ${this.getToken()}`
+      Authorization: `Bearer ${this.getToken()}`,
     });
     return this.http.get<User>(`${API_URL}/users/me`, { headers });
   }
@@ -107,7 +107,7 @@ export class Auth {
 
   private simulatedLogin(data: LoginData): Observable<AuthResponse> {
     const found = SIMULATED_USERS.find(
-      u => u.email === data.email.trim().toLowerCase() && u.password === data.password
+      (u) => u.email === data.email.trim().toLowerCase() && u.password === data.password,
     );
 
     if (!found) {
@@ -119,7 +119,7 @@ export class Auth {
   private simulatedRegister(data: RegisterData): Observable<AuthResponse> {
     const email = data.email.trim().toLowerCase();
 
-    if (SIMULATED_USERS.some(u => u.email === email)) {
+    if (SIMULATED_USERS.some((u) => u.email === email)) {
       return this.simulatedError(409, 'El correo electrónico ya está registrado');
     }
 
@@ -128,7 +128,7 @@ export class Auth {
       name: data.name,
       email,
       password: data.password,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     };
     SIMULATED_USERS.push(newUser);
 
@@ -138,7 +138,7 @@ export class Auth {
   private simulatedProfile(): Observable<User> {
     // El token simulado tiene la forma "sim-token-<id>"
     const id = Number(this.getToken()?.replace('sim-token-', ''));
-    const found = SIMULATED_USERS.find(u => u.id === id);
+    const found = SIMULATED_USERS.find((u) => u.id === id);
 
     if (!found) {
       return this.simulatedError(401, 'Token inválido o expirado');
@@ -158,9 +158,7 @@ export class Auth {
   // Imita un error HTTP del backend, con un pequeño retraso
   private simulatedError(status: number, message: string): Observable<never> {
     return timer(500).pipe(
-      switchMap(() =>
-        throwError(() => new HttpErrorResponse({ status, error: { message } }))
-      )
+      switchMap(() => throwError(() => new HttpErrorResponse({ status, error: { message } }))),
     );
   }
 }
