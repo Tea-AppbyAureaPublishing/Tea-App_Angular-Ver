@@ -259,7 +259,16 @@
               </div>
 
               <div class="tea-card__actions">
-                <span class="favorite-button" aria-hidden="true">☆</span>
+                <button type="button" class="favorite-button"
+                  [class.favorite-button--active]="isFavorite(item)"
+                  [disabled]="!favorites.canManageFavorites || favorites.isPending(isTea(item) ? 'tea' : 'infusion', item.id)"
+                  [attr.aria-pressed]="isFavorite(item)"
+                  [attr.aria-label]="!favorites.canManageFavorites
+                    ? 'Inicia sesión para gestionar favoritos'
+                    : isFavorite(item) ? 'Quitar de favoritos' : 'Añadir a favoritos'"
+                  (click)="toggleFavorite(item)">
+                  {{ isFavorite(item) ? '★' : '☆' }}
+                </button>
                 <div class="basket-icon" aria-hidden="true">
                   <img src="/images/cesta.svg" alt="" />
                 </div>
