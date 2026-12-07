@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -36,6 +36,7 @@ export class Perfil implements OnInit {
   constructor(
     private router: Router,
     private auth: Auth,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
@@ -45,12 +46,15 @@ export class Perfil implements OnInit {
   loadProfile(): void {
     this.isLoading = true;
     this.errorMessage = '';
+    this.cdr.markForCheck();
 
     this.auth.getProfile().subscribe({
       next: (user: User) => {
         this.user.nombre = user.name;
         this.user.email = user.email;
         this.isLoading = false;
+
+        this.cdr.markForCheck();
       },
 
       error: (error) => {
@@ -63,6 +67,8 @@ export class Perfil implements OnInit {
         }
 
         this.errorMessage = 'No se ha podido cargar tu perfil. Inténtalo de nuevo.';
+
+        this.cdr.markForCheck();
       },
     });
   }
