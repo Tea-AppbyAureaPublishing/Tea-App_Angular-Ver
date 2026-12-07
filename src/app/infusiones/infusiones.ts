@@ -2,10 +2,12 @@ import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef, HostListener }
 import { ActivatedRoute, Router } from '@angular/router';
 import { CatalogApi, InfusionCatalogFilters } from '../services/catalog-api';
 import { CatalogPagination, Infusion, InfusionCatalogItem } from '../models/catalog.models';
+import { FavoritesService } from '../services/favorites';
 
 @Component({ selector: 'app-infusiones', standalone: true, imports: [], templateUrl: './infusiones.html', styleUrl: './infusiones.css' })
 export class Infusiones implements OnInit, OnDestroy {
   private readonly catalogApi = inject(CatalogApi);
+  readonly favorites = inject(FavoritesService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -17,7 +19,6 @@ export class Infusiones implements OnInit, OnDestroy {
   cargando = false;
   errorMessage: string | null = null;
   readonly pageSize = 9;
-  favoriteInfusionsIds: number[] = [];
   searchTerm = '';
   selectedBenefits = new Set<string>();
   selectedNotes = new Set<string>();
@@ -99,11 +100,12 @@ export class Infusiones implements OnInit, OnDestroy {
   private getFilters(): InfusionCatalogFilters {
     return { benefits: [...this.selectedBenefits], notes: [...this.selectedNotes] };
   }
-  isFavorite(infusionId: number): boolean { return this.favoriteInfusionsIds.includes(infusionId); }
+  isFavorite(infusionId: number): boolean {
+    return this.favorites.isFavorite('infusion', infusionId);
+  }
+
   toggleFavorite(infusionId: number): void {
-    this.favoriteInfusionsIds = this.isFavorite(infusionId)
-      ? this.favoriteInfusionsIds.filter((id) => id !== infusionId)
-      : [...this.favoriteInfusionsIds, infusionId];
+    this.favorites.toggleFavorite('infusion', infusionId);
   }
 
   private aInfusion(item: InfusionCatalogItem): Infusion {

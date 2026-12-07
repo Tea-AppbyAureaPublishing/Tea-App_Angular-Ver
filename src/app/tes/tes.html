@@ -159,10 +159,13 @@
 
           <div class="tea-card__actions">
             <button type="button" class="favorite-button" [class.favorite-button--active]="isFavorite(tea.id)"
+              [disabled]="!favorites.canManageFavorites || favorites.isPending('tea', tea.id)"
               [attr.aria-pressed]="isFavorite(tea.id)" [attr.aria-label]="
-                      isFavorite(tea.id)
-                        ? 'Quitar de favoritos'
-                        : 'Añadir a favoritos'
+                      !favorites.canManageFavorites
+                        ? 'Inicia sesión para gestionar favoritos'
+                        : isFavorite(tea.id)
+                          ? 'Quitar de favoritos'
+                          : 'Añadir a favoritos'
                     " (click)="toggleFavorite(tea.id)">
               {{ isFavorite(tea.id) ? '★' : '☆' }}
             </button>
