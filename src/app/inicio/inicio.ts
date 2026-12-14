@@ -3,6 +3,7 @@ import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
 import { CatalogApi } from '../services/catalog-api';
+import { FavoritesService } from '../services/favorites';
 import {
   InfusionCatalogItem,
   TeaCatalogItem,
@@ -29,6 +30,7 @@ type RecommendationItem = TeaRecommendation | InfusionRecommendation;
 })
 export class Inicio {
   private readonly catalogApi = inject(CatalogApi);
+  readonly favorites = inject(FavoritesService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   private selectedBenefits = new Set<string>();
@@ -162,6 +164,15 @@ export class Inicio {
 
       this.cdr.markForCheck();
     });
+  }
+
+
+  isFavorite(item: RecommendationItem): boolean {
+    return this.favorites.isFavorite(this.isTea(item) ? 'tea' : 'infusion', item.id);
+  }
+
+  toggleFavorite(item: RecommendationItem): void {
+    this.favorites.toggleFavorite(this.isTea(item) ? 'tea' : 'infusion', item.id);
   }
 
   isTea(item: RecommendationItem): item is TeaRecommendation {

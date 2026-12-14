@@ -1,15 +1,14 @@
 // Codigo de login y registro simulado para pruebas sin servidor real
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
-import { Observable, delay, of, switchMap, tap, throwError, timer } from 'rxjs';
+import { BehaviorSubject, Observable, delay, of, switchMap, tap, throwError, timer } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 const API_URL = environment.apiUrl;
 const TOKEN_KEY = 'tea_token';
 
-// En desarrollo utilizamos datos simulados.
-// En producción utilizamos el backend real.
-const USE_SIMULATED_DATA = !environment.production;
+// El modo simulado se controla explícitamente desde el entorno.
+const USE_SIMULATED_DATA = environment.useSimulatedData;
 
 export interface RegisterData {
   name: string;
@@ -59,7 +58,16 @@ const SIMULATED_USERS: SimulatedUser[] = [
 
 @Injectable({ providedIn: 'root' })
 export class Auth {
-  constructor(private http: HttpClient) {}
+  private readonly authenticatedSubject = new BehaviorSubject<boolean>(this.isLoggedIn());
+  readonly authenticated$ = this.authenticatedSubject.asObservable();
+
+  constructor(private http: HttpClient) {
+    // Evita reutilizar tokens simulados de sesiones anteriores al activar el backend real.
+    if (!USE_SIMULATED_DATA && this.getToken()?.startsWith('sim-token-')) {
+      localStorage.removeItem(TOKEN_KEY);
+      this.authenticatedSubject.next(false);
+    }
+  }
 
   register(data: RegisterData): Observable<AuthResponse> {
     const request$ = USE_SIMULATED_DATA
@@ -89,6 +97,7 @@ export class Auth {
 
   logout(): void {
     localStorage.removeItem(TOKEN_KEY);
+    this.authenticatedSubject.next(false);
   }
 
   getToken(): string | null {
@@ -101,6 +110,7 @@ export class Auth {
 
   private saveToken(token: string): void {
     localStorage.setItem(TOKEN_KEY, token);
+    this.authenticatedSubject.next(true);
   }
 
   // ===== MODO SIMULADO =====

@@ -113,10 +113,13 @@
                 <button
                   type="button" class="favorite-button"
                   [class.favorite-button--active]="isFavorite(item.id)"
+                  [disabled]="!favorites.canManageFavorites || favorites.isPending('infusion', item.id)"
                   [attr.aria-pressed]="isFavorite(item.id)" [attr.aria-label]="
-                          isFavorite(item.id)
-                            ? 'Quitar de favoritos'
-                            : 'Añadir a favoritos'
+                          !favorites.canManageFavorites
+                            ? 'Inicia sesión para gestionar favoritos'
+                            : isFavorite(item.id)
+                              ? 'Quitar de favoritos'
+                              : 'Añadir a favoritos'
                         " (click)="toggleFavorite(item.id)">
                   {{ isFavorite(item.id) ? '★' : '☆' }}
                 </button>
