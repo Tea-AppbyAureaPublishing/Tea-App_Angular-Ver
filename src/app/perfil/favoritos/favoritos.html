@@ -1,3 +1,96 @@
-<div class="page-card">
-  <p>Aquí irán tus tés favoritos.</p>
-</div>
+<section class="favorites-page">
+
+  @if (favorites.loading()) {
+    <p class="catalog-feedback">Cargando tus favoritos...</p>
+  }
+
+  @if (favorites.loadError()) {
+    <section class="catalog-feedback catalog-feedback--error">
+      <p>{{ favorites.loadError() }}</p>
+      <button type="button" class="retry-button" (click)="favorites.load()">
+        Reintentar
+      </button>
+    </section>
+  }
+
+  @if (!favorites.loading() && !favorites.loadError() && favorites.items().length === 0) {
+    <div class="catalog-feedback">
+      <p>Aún no tienes tés ni infusiones favoritos.</p>
+      <p>Explora el catálogo y pulsa la estrella para guardarlos aquí.</p>
+    </div>
+  }
+
+  @if (favorites.items().length > 0) {
+    <section class="favorites-grid" aria-label="Mis tés e infusiones favoritos">
+
+      @for (item of favorites.items(); track item.type + '-' + item.itemId) {
+        <article class="favorite-card">
+
+          <div class="favorite-card__content">
+
+            <h2>{{ item.name }}</h2>
+
+            <img class="favorite-card__ornament"
+                 src="/images/ornamento.svg"
+                 alt=""
+                 aria-hidden="true">
+
+            @if (item.type === 'tea') {
+              <p class="favorite-card__type">
+                Té
+              </p>
+            } @else {
+              <div class="favorite-card__badge">
+                <span class="tipo-badge">Infusión</span>
+              </div>
+            }
+
+            @if (item.subtitle) {
+              <p class="favorite-card__subtitle">
+                <strong>
+                  {{ item.type === 'tea' ? 'Tipo de té:' : 'Nombre botánico:' }}
+                </strong>
+                {{ item.subtitle }}
+              </p>
+            }
+
+            @if (item.description) {
+              <p class="favorite-card__description">
+                <strong>Descripción:</strong>
+                {{ item.description }}
+              </p>
+            }
+
+            <div class="favorite-card__footer">
+              <div class="favorite-card__footer-info">
+                <span class="favorite-card__footer-title">
+                  En tus favoritos
+                </span>
+                <span>
+                  {{ item.type === 'tea' ? 'Té del catálogo' : 'Infusión del catálogo' }}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                class="favorite-button favorite-button--active"
+                aria-label="Quitar de favoritos"
+                title="Quitar de favoritos" (click)="removeFavorite(item.type, item.itemId)">
+                ★
+              </button>
+            </div>
+
+          </div>
+        </article>
+      }
+
+    </section>
+  }
+
+  @if (favorites.actionError()) {
+    <p class="catalog-feedback catalog-feedback--error" role="alert">
+      {{ favorites.actionError() }}
+    </p>
+  }
+
+</section>

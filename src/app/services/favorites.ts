@@ -1,185 +1,257 @@
-import { Injectable, inject, signal } from '@angular/core';
-import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
-import { toObservable } from '@angular/core/rxjs-interop';
-import { finalize } from 'rxjs';
+
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable, Subscription, map } from 'rxjs';
 
 import { Auth } from './auth';
-import { environment } from '../../environments/environment';
+import { API_URL } from './api-config';
+import { FavoriteItem, FavoriteTarget, FavoriteType } from '../models/favorites.models';
 
-export type FavoriteType = 'tea' | 'infusion';
-
-export interface FavoriteItem {
+interface ApiFavorite {
   id: number;
   type: FavoriteType;
   name: string;
   description: string | null;
-  createdAt: string;
-  teaType?: { id: number; name: string };
+  teaType?: { id: number; name: string } | null;
   botanicalName?: string | null;
-  plantParts?: string[];
-  safetyNotes?: string | null;
+  createdAt: string;
 }
 
-interface FavoritesResponse {
-  data: FavoriteItem[];
-}
-
-interface AddFavoriteResponse {
+interface ApiFavoriteResponse {
   message: string;
-  data: FavoriteItem;
+  data: ApiFavorite;
 }
 
-interface RemoveFavoriteResponse {
-  message: string;
-  data: { deleted: boolean };
+interface ApiFavoriteListResponse {
+  data: ApiFavorite[];
 }
-
-const API_URL = environment.apiUrl;
 
 @Injectable({ providedIn: 'root' })
 export class FavoritesService {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(Auth);
 
-  // Los Signals notifican a las plantillas OnPush cuando cambia el estado.
-  private readonly favoritesState = signal<FavoriteItem[]>([]);
-  readonly favorites$ = toObservable(this.favoritesState);
+  private readonly state = signal<FavoriteItem[]>([]);
+  private readonly pending = new Set<string>();
+  private loadSub: Subscription | null = null;
+  private noticeTimer: ReturnType<typeof setTimeout> | null = null;
 
-  private readonly pendingKeys = signal<ReadonlySet<string>>(new Set<string>());
-  private loading = false;
+  readonly items = computed(() =>
+    [...this.state()].sort((a, b) =>
+      b.createdAt.localeCompare(a.createdAt)
+    )
+  );
+
+  readonly loading = signal(false);
+  readonly loadError = signal<string | null>(null);
+  readonly loginPromptVisible = signal(false);
+  readonly actionError = signal<string | null>(null);
+
+  readonly canManageFavorites = computed(() => this.auth.isLoggedIn());
+
+  private readonly keys = computed(
+    () => new Set(
+      this.state().map(f => this.keyOf(f.type, f.itemId))
+    )
+  );
 
   constructor() {
-    this.auth.authenticated$.subscribe((authenticated) => {
-      if (authenticated) {
-        this.loadFavorites();
+    this.auth.authenticated$.subscribe(isAuthenticated => {
+      if (isAuthenticated) {
+        this.load();
       } else {
-        this.favoritesState.set([]);
-        this.pendingKeys.set(new Set<string>());
-        this.loading = false;
+        this.clear();
       }
     });
   }
 
-  get canManageFavorites(): boolean {
-    return this.auth.isLoggedIn();
+  private keyOf(type: FavoriteType, itemId: number): string {
+    return `${type}:${itemId}`;
   }
 
-  isFavorite(type: FavoriteType, itemId: number): boolean {
-    return this.favoritesState().some(
-      (favorite) => favorite.type === type && favorite.id === itemId,
-    );
-  }
-
-  isPending(type: FavoriteType, itemId: number): boolean {
-    return this.pendingKeys().has(this.key(type, itemId));
-  }
-
-  loadFavorites(): void {
-    if (!this.auth.isLoggedIn() || this.loading) return;
-
-    const token = this.auth.getToken();
-    if (!token) return;
-
-    this.loading = true;
-    this.http
-      .get<FavoritesResponse>(`${API_URL}/favorites`, {
-        headers: this.authHeaders(token),
-      })
-      .pipe(finalize(() => (this.loading = false)))
-      .subscribe({
-        next: (response) => {
-          if (this.auth.getToken() === token) {
-            this.favoritesState.set(response.data ?? []);
-          }
-        },
-        error: (error: unknown) => {
-          this.handleRequestError('No se han podido cargar los favoritos:', error);
-        },
-      });
-  }
-
-  toggleFavorite(type: FavoriteType, itemId: number): void {
-    if (!this.canManageFavorites || !Number.isInteger(itemId) || itemId <= 0) return;
-
-    const key = this.key(type, itemId);
-    if (this.pendingKeys().has(key)) return;
-
-    this.pendingKeys.update((keys) => new Set([...keys, key]));
-    const token = this.auth.getToken();
-    if (!token) {
-      this.removePendingKey(key);
-      return;
-    }
-
-    if (this.isFavorite(type, itemId)) {
-      this.http
-        .delete<RemoveFavoriteResponse>(`${API_URL}/favorites/${type}/${itemId}`, {
-          headers: this.authHeaders(token),
-        })
-        .pipe(finalize(() => this.removePendingKey(key)))
-        .subscribe({
-          next: () => {
-            if (this.auth.getToken() === token) {
-              this.favoritesState.update((favorites) =>
-                favorites.filter(
-                  (favorite) => !(favorite.type === type && favorite.id === itemId),
-                ),
-              );
-            }
-          },
-          error: (error: unknown) => {
-            this.handleRequestError('No se ha podido quitar el favorito:', error);
-          },
-        });
-      return;
-    }
-
-    this.http
-      .post<AddFavoriteResponse>(
-        `${API_URL}/favorites`,
-        { type, itemId },
-        { headers: this.authHeaders(token) },
-      )
-      .pipe(finalize(() => this.removePendingKey(key)))
-      .subscribe({
-        next: (response) => {
-          if (this.auth.getToken() === token) {
-            this.favoritesState.update((favorites) => {
-              const updated = favorites.filter(
-                (favorite) =>
-                  !(favorite.type === response.data.type && favorite.id === response.data.id),
-              );
-              return [...updated, response.data];
-            });
-          }
-        },
-        error: (error: unknown) => {
-          this.handleRequestError('No se ha podido añadir el favorito:', error);
-        },
-      });
-  }
-
-  private removePendingKey(key: string): void {
-    this.pendingKeys.update((keys) => {
-      const updated = new Set(keys);
-      updated.delete(key);
-      return updated;
+  private getHeaders(): HttpHeaders {
+    return new HttpHeaders({
+      Authorization: `Bearer ${this.auth.getToken()}`
     });
   }
 
-  private handleRequestError(message: string, error: unknown): void {
-    console.error(message, error);
+  private mapFavorite(favorite: ApiFavorite): FavoriteItem {
+    return {
+      type: favorite.type,
+      itemId: favorite.id,
+      name: favorite.name,
+      description: favorite.description,
+      subtitle: favorite.type === 'tea'
+        ? favorite.teaType?.name ?? null
+        : favorite.botanicalName ?? null,
+      createdAt: favorite.createdAt
+    };
+  }
 
-    if (error instanceof HttpErrorResponse && error.status === 401) {
-      this.auth.logout();
+  isFavorite(type: FavoriteType, itemId: number): boolean {
+    return this.keys().has(this.keyOf(type, itemId));
+  }
+
+  isPending(type: FavoriteType, itemId: number): boolean {
+    return this.pending.has(this.keyOf(type, itemId));
+  }
+
+  toggleFavorite(type: FavoriteType, itemId: number, name = '', description: string | null = null, subtitle: string | null = null): void {
+    this.toggle({
+      type,
+      itemId,
+      name,
+      description,
+      subtitle
+    });
+  }
+
+  toggle(target: FavoriteTarget): void {
+    if (!this.auth.isLoggedIn()) {
+      this.loginPromptVisible.set(true);
+      return;
+    }
+
+    const key = this.keyOf(target.type, target.itemId);
+
+    if (this.pending.has(key)) return;
+
+    if (this.isFavorite(target.type, target.itemId)) {
+      this.remove(target.type, target.itemId);
+    } else {
+      this.add(target);
     }
   }
 
-  private authHeaders(token: string): HttpHeaders {
-    return new HttpHeaders({ Authorization: `Bearer ${token}` });
+  dismissLoginPrompt(): void {
+    this.loginPromptVisible.set(false);
   }
 
-  private key(type: FavoriteType, itemId: number): string {
-    return `${type}:${itemId}`;
+  load(): void {
+    this.loadSub?.unsubscribe();
+    this.loading.set(true);
+    this.loadError.set(null);
+
+    this.loadSub = this.fetchAll().subscribe({
+      next: items => {
+        this.state.set(items);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.loadError.set('No se han podido cargar tus favoritos. Inténtalo de nuevo.');
+        this.loading.set(false);
+      }
+    });
+  }
+
+  private clear(): void {
+    this.loadSub?.unsubscribe();
+    this.state.set([]);
+    this.loading.set(false);
+    this.loadError.set(null);
+    this.loginPromptVisible.set(false);
+    this.pending.clear();
+  }
+
+  private add(target: FavoriteTarget): void {
+    const key = this.keyOf(target.type, target.itemId);
+
+    const item: FavoriteItem = {
+      ...target,
+      createdAt: new Date().toISOString()
+    };
+
+    this.pending.add(key);
+    this.state.update(list => [...list, item]);
+
+    this.requestAdd(target).subscribe({
+      next: saved => {
+        this.pending.delete(key);
+        this.state.update(list =>
+          list.map(f =>
+            this.keyOf(f.type, f.itemId) === key
+              ? { ...f, ...saved }
+              : f
+          )
+        );
+      },
+      error: () => {
+        this.pending.delete(key);
+        this.state.update(list =>
+          list.filter(f => this.keyOf(f.type, f.itemId) !== key)
+        );
+        this.showActionError('No se ha podido añadir a favoritos. Inténtalo de nuevo.');
+      }
+    });
+  }
+
+  private remove(type: FavoriteType, itemId: number): void {
+    const key = this.keyOf(type, itemId);
+
+    const removed = this.state().find(
+      f => this.keyOf(f.type, f.itemId) === key
+    );
+
+    this.pending.add(key);
+    this.state.update(list =>
+      list.filter(f => this.keyOf(f.type, f.itemId) !== key)
+    );
+
+    this.requestRemove(type, itemId).subscribe({
+      next: () => {
+        this.pending.delete(key);
+      },
+      error: () => {
+        this.pending.delete(key);
+
+        if (removed) {
+          this.state.update(list => [...list, removed]);
+        }
+
+        this.showActionError('No se ha podido quitar de favoritos. Inténtalo de nuevo.');
+      }
+    });
+  }
+
+  private showActionError(message: string): void {
+    this.actionError.set(message);
+
+    if (this.noticeTimer) {
+      clearTimeout(this.noticeTimer);
+    }
+
+    this.noticeTimer = setTimeout(
+      () => this.actionError.set(null),
+      4000
+    );
+  }
+
+  private fetchAll(): Observable<FavoriteItem[]> {
+    return this.http.get<ApiFavoriteListResponse>(
+      `${API_URL}/favorites`,
+      { headers: this.getHeaders() }
+    ).pipe(
+      map(response => response.data.map(item => this.mapFavorite(item)))
+    );
+  }
+
+  private requestAdd(target: FavoriteTarget): Observable<FavoriteItem> {
+    return this.http.post<ApiFavoriteResponse>(
+      `${API_URL}/favorites`,
+      {
+        type: target.type,
+        itemId: target.itemId
+      },
+      { headers: this.getHeaders() }
+    ).pipe(
+      map(response => this.mapFavorite(response.data))
+    );
+  }
+
+  private requestRemove(type: FavoriteType, itemId: number): Observable<unknown> {
+    return this.http.delete(
+      `${API_URL}/favorites/${type}/${itemId}`,
+      { headers: this.getHeaders() }
+    );
   }
 }
