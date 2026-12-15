@@ -1,3 +1,142 @@
-<div class="page-card">
-  <p>Aquí irán tus tés propios.</p>
+<div class="propios-wrapper">
+
+  <!-- Mensajes -->
+  <p class="msg msg-ok" *ngIf="successMessage" role="status">{{ successMessage }}</p>
+  <p class="msg msg-error" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+
+  <!-- Listado -->
+  <ng-container *ngIf="!showForm">
+    <p class="msg" *ngIf="loading">Cargando tus tés...</p>
+
+    <p class="msg" *ngIf="!loading && records.length === 0">
+      Todavía no has añadido ningún té propio.
+    </p>
+
+    <article class="tea-card" *ngFor="let record of records">
+      <header>
+        <h3>{{ record.name }}</h3>
+        <span class="tea-type">{{ getTypeLabel(record.type) }}</span>
+      </header>
+
+      <p *ngIf="record.description">{{ record.description }}</p>
+
+      <p *ngIf="record.benefits.length">
+        <strong>Beneficios:</strong>
+        <span *ngFor="let b of record.benefits; let last = last">
+          {{ b.benefit.label }}<span *ngIf="!last">, </span>
+        </span>
+      </p>
+
+      <p *ngIf="record.tastingNotes.length">
+        <strong>Notas de cata:</strong>
+        <span *ngFor="let t of record.tastingNotes; let last = last">
+          {{ t.tastingNote.label }}<span *ngIf="!last">, </span>
+        </span>
+      </p>
+
+      <div *ngFor="let prep of record.preparations">
+        <strong>{{ prep.name }}</strong>
+        <span *ngIf="prep.method"> · {{ prep.method }}</span>
+        <span *ngIf="prep.temperature"> · {{ prep.temperature }}</span>
+        <span *ngIf="prep.time"> · {{ prep.time }}</span>
+        <span *ngIf="prep.quantity"> · {{ prep.quantity }}</span>
+        <p *ngIf="prep.instructions">{{ prep.instructions }}</p>
+      </div>
+
+      <footer>
+        <button type="button" (click)="startEdit(record)">Editar</button>
+        <button type="button" (click)="askDelete(record)">Eliminar</button>
+      </footer>
+    </article>
+  </ng-container>
+
+  <!-- Formulario crear / editar -->
+  <section class="tea-form" *ngIf="showForm">
+    <h2>{{ editingId === null ? 'Nuevo té propio' : 'Editar té propio' }}</h2>
+
+    <label>Nombre *
+      <input type="text" [(ngModel)]="name" maxlength="100">
+    </label>
+
+    <label>Tipo
+      <select [(ngModel)]="type">
+        <option value="TEA">Té</option>
+        <option value="INFUSION">Infusión</option>
+      </select>
+    </label>
+
+    <label>Descripción
+      <textarea [(ngModel)]="description" rows="3"></textarea>
+    </label>
+
+    <fieldset>
+      <legend>Beneficios</legend>
+      <label *ngFor="let b of benefitsOptions">
+        <input type="checkbox"
+               [checked]="selectedBenefitIds.has(b.id)"
+               (change)="toggleBenefit(b.id)">
+        {{ b.label }}
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Notas de cata</legend>
+      <label *ngFor="let t of tastingNotesOptions">
+        <input type="checkbox"
+               [checked]="selectedTastingNoteIds.has(t.id)"
+               (change)="toggleTastingNote(t.id)">
+        {{ t.label }}
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Preparaciones</legend>
+
+      <div class="prep" *ngFor="let prep of preparations; let i = index">
+        <input type="text" placeholder="Nombre *" [(ngModel)]="prep.name">
+        <input type="text" placeholder="Método" [(ngModel)]="prep.method">
+        <input type="text" placeholder="Temperatura" [(ngModel)]="prep.temperature">
+        <input type="text" placeholder="Tiempo" [(ngModel)]="prep.time">
+        <input type="text" placeholder="Cantidad" [(ngModel)]="prep.quantity">
+        <textarea placeholder="Instrucciones" rows="2" [(ngModel)]="prep.instructions"></textarea>
+        <button type="button" (click)="removePreparation(i)">Quitar</button>
+      </div>
+
+      <button type="button" (click)="addPreparation()">+ Añadir preparación</button>
+    </fieldset>
+
+    <div class="form-actions">
+      <button type="button" (click)="cancelForm()" [disabled]="saving">Cancelar</button>
+      <button type="button" (click)="save()" [disabled]="saving">
+        {{ saving ? 'Guardando...' : 'Guardar' }}
+      </button>
+    </div>
+  </section>
+
+  <!-- Botón + (solo en el listado) -->
+  <button
+    *ngIf="!showForm"
+    type="button"
+    class="btn-add-tea"
+    aria-label="Añadir un té propio"
+    title="Añadir un té propio"
+    (click)="startCreate()">
+    +
+  </button>
+
+  <!-- Modal de confirmación de borrado -->
+  <div class="modal-backdrop" *ngIf="recordToDelete">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+      <p id="delete-title">
+        ¿Seguro que quieres eliminar <strong>{{ recordToDelete.name }}</strong>?
+      </p>
+      <div class="form-actions">
+        <button type="button" (click)="cancelDelete()" [disabled]="deleting">Cancelar</button>
+        <button type="button" (click)="confirmDelete()" [disabled]="deleting">
+          {{ deleting ? 'Eliminando...' : 'Eliminar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
 </div>

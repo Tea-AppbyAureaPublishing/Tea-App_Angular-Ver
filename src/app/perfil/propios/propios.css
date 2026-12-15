@@ -1,0 +1,256 @@
+/* El componente ocupa todo el ancho disponible */
+:host {
+  display: block;
+  width: 100%;
+}
+
+/* Contenedor de Tés propios (sin tarjeta crema, como en el diseño) */
+.propios-wrapper {
+  width: 100%;
+  min-height: 350px;
+  padding: 24px 0 130px; /* espacio inferior para que el botón no tape contenido */
+  color: var(--crema-tarjeta);
+}
+
+/* Botón circular amarillo: esquina inferior derecha de la pantalla */
+.btn-add-tea {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 100;
+
+  width: 90px;
+  height: 90px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background-color: var(--amarillo-oscuro);
+  color: var(--verde-bosque);
+
+  font-family: 'Poppins', sans-serif;
+  font-size: 64px;
+  font-weight: 300;
+  line-height: 1;
+
+  cursor: pointer;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  transition:
+    background-color 0.2s,
+    transform 0.2s;
+}
+
+.btn-add-tea:hover {
+  background-color: var(--amarillo-medio);
+  transform: scale(1.08);
+}
+
+/* Mensajes */
+.msg {
+  max-width: 650px;
+  margin: 0 auto 16px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 15px;
+  background-color: var(--crema-tarjeta);
+  color: var(--verde-oscuro);
+}
+
+.msg-ok {
+  color: var(--verde-bosque);
+  border-left: 5px solid var(--verde-base);
+}
+
+.msg-error {
+  color: #d32f2f;
+  border-left: 5px solid #d32f2f;
+}
+
+/* Tarjetas de té y formulario */
+.tea-card,
+.tea-form {
+  background-color: var(--crema-tarjeta);
+  color: var(--verde-oscuro);
+  width: 100%;
+  max-width: 650px;
+  margin: 0 auto 20px;
+  padding: 24px 30px;
+  border-radius: 30px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.tea-card header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.tea-card h3 {
+  margin: 0;
+  font-family: 'Playfair Display', serif;
+  font-weight: 600;
+  font-size: 1.4rem;
+}
+
+.tea-type {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  background-color: var(--verde-claro);
+  color: var(--crema-tarjeta);
+}
+
+.tea-card footer {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+/* Formulario */
+.tea-form h2 {
+  margin: 0 0 16px;
+  font-family: 'Playfair Display', serif;
+  font-weight: 600;
+  font-size: 1.6rem;
+}
+
+.tea-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: 16px;
+  color: #000000;
+}
+
+.tea-form input[type='text'],
+.tea-form select,
+.tea-form textarea {
+  width: 100%;
+  border: 1px solid var(--verde-claro);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 15px;
+  background-color: #ffffff;
+}
+
+.tea-form input[type='text'],
+.tea-form select {
+  height: 44px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.tea-form fieldset {
+  border: 1px solid var(--verde-claro);
+  border-radius: 15px;
+  margin: 0 0 16px;
+  padding: 14px;
+}
+
+.tea-form legend {
+  padding: 0 8px;
+  font-weight: 600;
+}
+
+/* Checkboxes en línea */
+.tea-form fieldset > label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  margin: 0 16px 8px 0;
+  font-size: 15px;
+}
+
+.prep {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px dashed var(--verde-claro);
+}
+
+/* Botones de acciones */
+.tea-card button,
+.tea-form button,
+.modal button {
+  height: 44px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 10px;
+  font-family: 'Poppins', sans-serif;
+  font-weight: bold;
+  font-size: 15px;
+  color: var(--verde-oscuro);
+  background-color: var(--amarillo-principal);
+  cursor: pointer;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transition: background-color 0.2s;
+}
+
+.tea-card button:hover:not(:disabled),
+.tea-form button:hover:not(:disabled),
+.modal button:hover:not(:disabled) {
+  background-color: var(--amarillo-medio);
+}
+
+.tea-card button:disabled,
+.tea-form button:disabled,
+.modal button:disabled {
+  background-color: #e2d3b8;
+  color: #8c7b65;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+/* Modal de confirmación */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.modal {
+  width: 100%;
+  max-width: 420px;
+  padding: 30px;
+  border-radius: 30px;
+  background-color: var(--crema-tarjeta);
+  color: var(--verde-oscuro);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+/* Móvil */
+@media (max-width: 600px) {
+  .btn-add-tea {
+    width: 70px;
+    height: 70px;
+    right: 16px;
+    bottom: 16px;
+    font-size: 50px;
+  }
+
+  .tea-card,
+  .tea-form {
+    padding: 20px;
+  }
+}
