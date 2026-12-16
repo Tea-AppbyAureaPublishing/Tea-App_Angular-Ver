@@ -1,0 +1,66 @@
+.favorite-login-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.favorite-login-modal {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  padding: 35px;
+  border-radius: 24px;
+  background: var(--crema-tarjeta, #FFF8E1);
+  color: #2A3225;
+  text-align: center;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+}
+
+.favorite-login-modal h2 {
+  margin: 0 0 15px;
+  color: var(--amarillo-principal, #CB960F);
+  font-family: 'Playfair Display', serif;
+  font-size: 1.8rem;
+}
+
+.favorite-login-modal p {
+  margin-bottom: 25px;
+  line-height: 1.6;
+}
+
+.favorite-login-close {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  border: none;
+  background: transparent;
+  color: #2A3225;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.favorite-login-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.favorite-login-actions a {
+  display: block;
+  padding: 12px 20px;
+  border-radius: 12px;
+  background: #485C43;
+  color: white;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.favorite-login-actions a:hover {
+  background: #263D21;
+}

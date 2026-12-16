@@ -1,1 +1,28 @@
 <router-outlet></router-outlet>
+@if (favorites.loginPromptVisible()) {
+  <div class="favorite-login-overlay">
+    <section class="favorite-login-modal" role="dialog" aria-modal="true" aria-labelledby="favorite-login-title">
+        <button
+            type="button"
+            class="favorite-login-close"
+            aria-label="Cerrar aviso"
+            (click)="favorites.dismissLoginPrompt()">
+            ×
+        </button>
+
+        <h2 id="favorite-login-title">¡Un momento!</h2>
+
+        <p>Para guardar tus tés e infusiones favoritos necesitas iniciar sesión.</p>
+
+        <div class="favorite-login-actions">
+            <button type="button" (click)="goToLogin()">
+                Iniciar sesión
+            </button>
+
+            <button type="button" (click)="goToRegister()">
+                Registrarse
+            </button>
+        </div>
+    </section>
+  </div>
+}

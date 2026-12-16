@@ -2,10 +2,12 @@ import { Component, OnInit, inject, ChangeDetectorRef, HostListener, OnDestroy }
 import { ActivatedRoute, Router } from '@angular/router';
 import { CatalogApi, TeaCatalogFilters } from '../services/catalog-api';
 import { CatalogPagination, TeaCatalogItem } from '../models/catalog.models';
+import { FavoritesService } from '../services/favorites';
 
 @Component({ selector: 'app-tes', standalone: true, imports: [], templateUrl: './tes.html', styleUrl: './tes.css' })
 export class Tes implements OnInit, OnDestroy {
   private readonly catalogApi = inject(CatalogApi);
+  readonly favorites = inject(FavoritesService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -17,7 +19,6 @@ export class Tes implements OnInit, OnDestroy {
   loading = false;
   errorMessage: string | null = null;
   readonly pageSize = 9;
-  favoriteTeaIds: number[] = [];
   searchTerm = '';
   selectedTypes = new Set<string>();
   selectedBenefits = new Set<string>();
@@ -104,9 +105,12 @@ export class Tes implements OnInit, OnDestroy {
   private getFilters(): TeaCatalogFilters {
     return { search: this.searchTerm, types: [...this.selectedTypes], benefits: [...this.selectedBenefits], notes: [...this.selectedNotes], sort: this.sort };
   }
-  isFavorite(teaId: number): boolean { return this.favoriteTeaIds.includes(teaId); }
+  isFavorite(teaId: number): boolean {
+    return this.favorites.isFavorite('tea', teaId);
+  }
+
   toggleFavorite(teaId: number): void {
-    this.favoriteTeaIds = this.isFavorite(teaId) ? this.favoriteTeaIds.filter((id) => id !== teaId) : [...this.favoriteTeaIds, teaId];
+    this.favorites.toggleFavorite('tea', teaId);
   }
   loadTeas(page: number, append = false): void {
     if (this.loading) return;

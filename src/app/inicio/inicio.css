@@ -515,6 +515,11 @@
   font-size: 2.5rem;
   line-height: 1;
 }
+
+.home-recommendations .favorite-button--active {
+  color: #f4b400;
+}
+
 .home-recommendations .basket-icon {
   display: flex;
   align-items: center;
