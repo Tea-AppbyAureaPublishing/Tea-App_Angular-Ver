@@ -1,5 +1,4 @@
-
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
@@ -71,6 +70,7 @@ interface PersonalTeaPayload {
 export class Propios implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(Auth);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   private readonly apiUrl = environment.apiUrl;
 
@@ -119,12 +119,14 @@ export class Propios implements OnInit {
     ).subscribe({
       next: response => {
         this.benefitsOptions = response.data;
+        this.cdr.detectChanges();
       },
       error: error => {
         this.errorMessage = this.getErrorMessage(
           error,
           'No se pudieron cargar los beneficios.'
         );
+        this.cdr.detectChanges();
       }
     });
 
@@ -134,12 +136,14 @@ export class Propios implements OnInit {
     ).subscribe({
       next: response => {
         this.tastingNotesOptions = response.data;
+        this.cdr.detectChanges();
       },
       error: error => {
         this.errorMessage = this.getErrorMessage(
           error,
           'No se pudieron cargar las notas de cata.'
         );
+        this.cdr.detectChanges();
       }
     });
   }
@@ -155,6 +159,7 @@ export class Propios implements OnInit {
       next: response => {
         this.records = response.data;
         this.loading = false;
+        this.cdr.detectChanges();
       },
       error: error => {
         this.errorMessage = this.getErrorMessage(
@@ -162,6 +167,7 @@ export class Propios implements OnInit {
           'No se pudieron cargar tus tés propios.'
         );
         this.loading = false;
+        this.cdr.detectChanges();
       }
     });
   }
@@ -311,6 +317,7 @@ export class Propios implements OnInit {
           'El registro se ha guardado correctamente.';
 
         this.loadRecords();
+        this.cdr.detectChanges();
       },
       error: error => {
         this.saving = false;
@@ -318,6 +325,7 @@ export class Propios implements OnInit {
           error,
           'No se pudo guardar el registro.'
         );
+        this.cdr.detectChanges();
       }
     });
   }
@@ -350,6 +358,7 @@ export class Propios implements OnInit {
 
         this.successMessage = response.message ||
           'El registro se ha eliminado correctamente.';
+        this.cdr.detectChanges();
       },
       error: error => {
         this.errorMessage = this.getErrorMessage(
@@ -358,6 +367,7 @@ export class Propios implements OnInit {
         );
         this.deleting = false;
         this.recordToDelete = null;
+        this.cdr.detectChanges();
       }
     });
   }
