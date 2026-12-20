@@ -21,63 +21,107 @@
   }
 
   @if (favorites.items().length > 0) {
-    <section class="favorites-grid" aria-label="Mis tés e infusiones favoritos">
+    <section class="tea-grid" aria-label="Mis tés e infusiones favoritos">
 
       @for (item of favorites.items(); track item.type + '-' + item.itemId) {
-        <article class="favorite-card">
+        @let detail = detailOf(item);
 
-          <div class="favorite-card__content">
+        <article class="tea-card">
+          <div class="tea-card__content">
 
             <h2>{{ item.name }}</h2>
 
-            <img class="favorite-card__ornament"
-                 src="/images/ornamento.svg"
-                 alt=""
-                 aria-hidden="true">
+            <img class="tea-card__ornament" src="/images/ornamento.svg" alt="" aria-hidden="true">
 
-            @if (item.type === 'tea') {
-              <p class="favorite-card__type">
-                Té
-              </p>
-            } @else {
-              <div class="favorite-card__badge">
-                <span class="tipo-badge">Infusión</span>
-              </div>
-            }
+            <p class="tea-card__type">
+              @if (item.type === 'tea') {
+                Tipo: {{ item.subtitle || 'Té' }}
+              } @else {
+                Infusión
+              }
+            </p>
 
-            @if (item.subtitle) {
-              <p class="favorite-card__subtitle">
-                <strong>
-                  {{ item.type === 'tea' ? 'Tipo de té:' : 'Nombre botánico:' }}
-                </strong>
+            @if (item.type === 'infusion' && item.subtitle) {
+              <p class="tea-card__text">
+                <strong>Nombre botánico:</strong>
                 {{ item.subtitle }}
               </p>
             }
 
             @if (item.description) {
-              <p class="favorite-card__description">
+              <p class="tea-card__description">
                 <strong>Descripción:</strong>
                 {{ item.description }}
               </p>
             }
 
-            <div class="favorite-card__footer">
-              <div class="favorite-card__footer-info">
-                <span class="favorite-card__footer-title">
-                  En tus favoritos
-                </span>
-                <span>
-                  {{ item.type === 'tea' ? 'Té del catálogo' : 'Infusión del catálogo' }}
-                </span>
+            @if (detail && detail.benefits.length > 0) {
+              <p class="tea-card__text">
+                <strong>Beneficios en Salud:</strong>
+                @for (benefit of detail.benefits; track benefit.code; let last = $last) {
+                  {{ benefit.label }}@if (!last) {, }
+                }
+              </p>
+            }
+
+            @if (detail && detail.tastingNotes.length > 0) {
+              <p class="tea-card__text">
+                <strong>Nota de Cata:</strong>
+                @for (note of detail.tastingNotes; track note.code; let last = $last) {
+                  {{ note.label }}@if (!last) {, }
+                }
+              </p>
+            }
+
+            <div class="tea-card__preparation">
+              <div class="tea-card__preparations">
+                @if (!detail) {
+                  <span class="preparation-empty">Cargando preparación...</span>
+                } @else {
+                  @for (preparation of detail.preparations; track preparation.id) {
+                    <div class="preparation-item">
+                      <span class="preparation-title">
+                        {{ preparation.name || 'Preparación' }}
+                        @if (preparation.isPrimary) {
+                          <span class="primary-label">Principal</span>
+                        }
+                      </span>
+
+                      @if (preparation.temperature) {
+                        <span><strong>*Temperatura:</strong> {{ preparation.temperature }}</span>
+                      }
+                      @if (preparation.time) {
+                        <span><strong>*Tiempo:</strong> {{ preparation.time }}</span>
+                      }
+                      @if (preparation.quantity) {
+                        <span><strong>*Cantidad:</strong> {{ preparation.quantity }}</span>
+                      }
+                    </div>
+                  } @empty {
+                    <span class="preparation-empty">Sin preparación indicada</span>
+                  }
+                }
               </div>
 
-              <button
-                type="button"
-                class="favorite-button favorite-button--active"
-                aria-label="Quitar de favoritos"
-                title="Quitar de favoritos" (click)="removeFavorite(item.type, item.itemId)">
-                ★
-              </button>
+              <div class="tea-card__actions">
+                <button
+                  type="button"
+                  class="favorite-button favorite-button--active"
+                  aria-label="Quitar de favoritos"
+                  title="Quitar de favoritos"
+                  [disabled]="favorites.isPending(item.type, item.itemId)"
+                  (click)="removeFavorite(item.type, item.itemId)">
+                  ★
+                </button>
+
+                <button
+                  type="button"
+                  class="basket-icon"
+                  [attr.aria-label]="'Consultar tiendas para ' + item.name"
+                  (click)="openStores(item.type, item.itemId)">
+                  <img src="/images/cesta.svg" alt="">
+                </button>
+              </div>
             </div>
 
           </div>
