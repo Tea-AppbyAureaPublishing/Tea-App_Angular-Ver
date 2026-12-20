@@ -124,9 +124,9 @@
                   {{ isFavorite(item.id) ? '★' : '☆' }}
                 </button>
 
-                <div class="basket-icon" aria-hidden="true">
+                <button type="button" class="basket-icon" (click)="openStores(item.id)" [attr.aria-label]="'Consultar tiendas para ' + item.nombre">
                   <img src="/images/cesta.svg" alt="" />
-                </div>
+                </button>
               </div>
             </div>
 

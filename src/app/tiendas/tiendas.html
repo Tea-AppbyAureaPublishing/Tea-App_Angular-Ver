@@ -1,0 +1,79 @@
+<main class="page-container stores-page">
+  <header class="stores-header">
+    <button type="button" class="stores-back" (click)="goBack()">
+      <span aria-hidden="true">←</span> Volver al catálogo
+    </button>
+    <p class="stores-eyebrow">Opciones de compra</p>
+    <h1>{{ tea?.name ?? 'Tiendas' }}</h1>
+    <p class="stores-intro">
+      Consulta las tiendas disponibles y accede a la ficha del producto en la web externa.
+    </p>
+  </header>
+
+  @if (loading) {
+    <section class="stores-feedback" role="status">Cargando opciones de compra…</section>
+  } @else if (errorMessage) {
+    <section class="stores-feedback stores-feedback--error" role="alert">
+      <p>{{ errorMessage }}</p>
+      <button type="button" class="stores-retry" (click)="loadTea()">Reintentar</button>
+    </section>
+  } @else if (tea && tea.stores.length === 0) {
+    <section class="stores-feedback">
+      Todavía no hay opciones de compra disponibles para este té.
+    </section>
+  } @else if (tea) {
+    <section class="stores-list" aria-label="Tiendas disponibles">
+      @for (store of tea.stores; track store.id) {
+        <article class="store-card">
+          <div class="store-card__heading">
+            <div>
+              <p class="store-card__eyebrow">Tienda</p>
+              <h2>{{ store.name }}</h2>
+            </div>
+            @if (formatPrice(store); as price) {
+              <p class="store-card__price">{{ price }}</p>
+            }
+          </div>
+
+          @if (store.productName) {
+            <p class="store-card__product">{{ store.productName }}</p>
+          }
+
+          @if (store.quantity) {
+            <p class="store-card__detail"><strong>Formato:</strong> {{ store.quantity }}</p>
+          }
+
+          @if (store.availability) {
+            <p class="store-card__detail"><strong>Disponibilidad:</strong> {{ store.availability }}</p>
+          }
+
+          @if (store.shippingInfo) {
+            <p class="store-card__detail"><strong>Envío:</strong> {{ store.shippingInfo }}</p>
+          }
+
+          @if (store.validationNote) {
+            <p class="store-card__note">{{ store.validationNote }}</p>
+          }
+
+          @if (formatCheckedAt(store.checkedAt); as checkedAt) {
+            <p class="store-card__checked">Información comprobada: {{ checkedAt }}</p>
+          }
+
+          <a
+            class="store-card__link"
+            [href]="store.productUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            [attr.aria-label]="'Ver ' + (store.productName || tea.name) + ' en ' + store.name"
+          >
+            Visitar tienda <span aria-hidden="true">↗</span>
+          </a>
+        </article>
+      }
+    </section>
+  }
+
+  <p class="stores-disclaimer">
+    La compra se realiza en la web de cada tienda. Tea-App no gestiona pedidos ni pagos.
+  </p>
+</main>

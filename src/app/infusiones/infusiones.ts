@@ -3,11 +3,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { CatalogApi, InfusionCatalogFilters } from '../services/catalog-api';
 import { CatalogPagination, Infusion, InfusionCatalogItem } from '../models/catalog.models';
 import { FavoritesService } from '../services/favorites';
+import { StoreModalService } from '../services/store-modal';
 
 @Component({ selector: 'app-infusiones', standalone: true, imports: [], templateUrl: './infusiones.html', styleUrl: './infusiones.css' })
 export class Infusiones implements OnInit, OnDestroy {
   private readonly catalogApi = inject(CatalogApi);
   readonly favorites = inject(FavoritesService);
+  private readonly storeModal = inject(StoreModalService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -106,6 +108,10 @@ export class Infusiones implements OnInit, OnDestroy {
 
   toggleFavorite(infusionId: number): void {
     this.favorites.toggleFavorite('infusion', infusionId);
+  }
+
+  openStores(infusionId: number): void {
+    this.storeModal.open('infusion', infusionId);
   }
 
   private aInfusion(item: InfusionCatalogItem): Infusion {

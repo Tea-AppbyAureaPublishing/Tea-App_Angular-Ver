@@ -269,9 +269,9 @@
                   (click)="toggleFavorite(item)">
                   {{ isFavorite(item) ? '★' : '☆' }}
                 </button>
-                <div class="basket-icon" aria-hidden="true">
+                <button type="button" class="basket-icon" (click)="openStores(item)" [attr.aria-label]="'Consultar tiendas para ' + item.name">
                   <img src="/images/cesta.svg" alt="" />
-                </div>
+                </button>
               </div>
             </div>
             }

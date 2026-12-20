@@ -2,7 +2,13 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { CatalogListResponse, InfusionCatalogItem, TeaCatalogItem } from '../models/catalog.models';
+import {
+  CatalogListResponse,
+  InfusionCatalogItem,
+  TeaCatalogItem,
+  TeaStoreDetail,
+  InfusionStoreDetail,
+} from '../models/catalog.models';
 
 import { environment } from '../../environments/environment';
 
@@ -49,8 +55,8 @@ export class CatalogApi {
     });
   }
 
-  getInfusionById(id: number): Observable<InfusionCatalogItem> {
-    return this.http.get<InfusionCatalogItem>(`${API_URL}/infusions/${id}`);
+  getInfusionById(id: number): Observable<InfusionStoreDetail> {
+    return this.http.get<InfusionStoreDetail>(`${API_URL}/infusions/${id}`);
   }
 
   getTeas(
@@ -83,5 +89,10 @@ export class CatalogApi {
     }
 
     return this.http.get<CatalogListResponse<TeaCatalogItem>>(`${API_URL}/teas`, { params });
+  }
+
+  /** Obtiene el detalle de un té, incluidas sus opciones de compra. */
+  getTeaById(id: number): Observable<TeaStoreDetail> {
+    return this.http.get<TeaStoreDetail>(`${API_URL}/teas/${id}`);
   }
 }

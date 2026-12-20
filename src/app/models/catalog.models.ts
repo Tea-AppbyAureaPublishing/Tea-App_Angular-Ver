@@ -46,6 +46,35 @@ export interface TeaCatalogItem {
   preparations: TeaPreparationSummary[];
 }
 
+/** Opción de compra devuelta dentro del detalle de un té. */
+export interface TeaStoreOption {
+  id: number;
+  name: string;
+  websiteUrl: string;
+  productName: string | null;
+  productUrl: string;
+  price: string | null;
+  currency: string | null;
+  quantity: string | null;
+  availability: string | null;
+  shippingInfo: string | null;
+  validationNote: string | null;
+  checkedAt: string | null;
+}
+
+/** Datos del modal de tiendas para tés e infusiones. */
+export interface TeaStoreDetail {
+  id: number;
+  name: string;
+  stores: TeaStoreOption[];
+}
+
+export interface InfusionStoreDetail {
+  id: number;
+  name: string;
+  stores: TeaStoreOption[];
+}
+
 /**
  *  INFUSIONES
  */
@@ -118,4 +147,8 @@ export interface InfusionCatalogItem {
   benefits: CatalogBenefit[];
   tastingNotes: CatalogTastingNote[];
   preparations: InfusionPreparationApi[];
+}
+
+export interface InfusionStoreDetail extends InfusionCatalogItem {
+  stores: TeaStoreOption[];
 }

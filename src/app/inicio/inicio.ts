@@ -4,6 +4,7 @@ import { catchError } from 'rxjs/operators';
 
 import { CatalogApi } from '../services/catalog-api';
 import { FavoritesService } from '../services/favorites';
+import { StoreModalService } from '../services/store-modal';
 import {
   InfusionCatalogItem,
   TeaCatalogItem,
@@ -31,6 +32,7 @@ type RecommendationItem = TeaRecommendation | InfusionRecommendation;
 export class Inicio {
   private readonly catalogApi = inject(CatalogApi);
   readonly favorites = inject(FavoritesService);
+  private readonly storeModal = inject(StoreModalService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   private selectedBenefits = new Set<string>();
@@ -173,6 +175,10 @@ export class Inicio {
 
   toggleFavorite(item: RecommendationItem): void {
     this.favorites.toggleFavorite(this.isTea(item) ? 'tea' : 'infusion', item.id);
+  }
+
+  openStores(item: RecommendationItem): void {
+    this.storeModal.open(this.isTea(item) ? 'tea' : 'infusion', item.id);
   }
 
   isTea(item: RecommendationItem): item is TeaRecommendation {

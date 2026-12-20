@@ -49,10 +49,7 @@
   @if (errorMessage && teas.length === 0) {
   <section class="catalog-feedback catalog-feedback--error" role="alert">
     <p>{{ errorMessage }}</p>
-
-    <button type="button" class="retry-button" (click)="retry()">
-      Reintentar
-    </button>
+    <button type="button" class="retry-button" (click)="retry()">Reintentar</button>
   </section>
   } @else if (teas.length === 0) {
   <p class="catalog-feedback">
@@ -68,9 +65,7 @@
 
         <img class="tea-card__ornament" src="/images/ornamento.svg" alt="" aria-hidden="true" />
 
-        <p class="tea-card__type">
-          Tipo: {{ tea.type.name }}
-        </p>
+        <p class="tea-card__type">Tipo: {{ tea.type.name }}</p>
 
         @if (tea.description) {
         <p class="tea-card__description">
@@ -82,13 +77,8 @@
         @if (tea.benefits.length > 0) {
         <p class="tea-card__text">
           <strong>Beneficios en Salud:</strong>
-
-          @for (
-          benefit of tea.benefits;
-          track benefit.code;
-          let last = $last
-          ) {
-          {{ benefit.label }}@if (!last) {, }
+          @for (benefit of tea.benefits; track benefit.code; let last = $last) {
+            {{ benefit.label }}@if (!last) {, }
           }
         </p>
         }
@@ -96,62 +86,35 @@
         @if (tea.tastingNotes.length > 0) {
         <p class="tea-card__text">
           <strong>Nota de Cata:</strong>
-
-          @for (
-          note of tea.tastingNotes;
-          track note.code;
-          let last = $last
-          ) {
-          {{ note.label }}@if (!last) {, }
+          @for (note of tea.tastingNotes; track note.code; let last = $last) {
+            {{ note.label }}@if (!last) {, }
           }
         </p>
         }
 
         @if (tea.preparations.length > 0) {
         <div class="tea-card__preparation">
-
           <div class="tea-card__preparations">
-            @for (
-            preparation of tea.preparations;
-            track preparation.id
-            ) {
+            @for (preparation of tea.preparations; track preparation.id) {
             <div class="preparation-item">
               <span class="preparation-title">
                 {{ preparation.name || 'Preparación' }}
-
                 @if (preparation.isPrimary) {
-                <span class="primary-label">
-                  Principal
-                </span>
+                <span class="primary-label">Principal</span>
                 }
               </span>
 
               @if (preparation.temperature) {
-              <span>
-                <strong>*Temperatura:</strong>
-                {{ preparation.temperature }}
-              </span>
+              <span><strong>*Temperatura:</strong> {{ preparation.temperature }}</span>
               }
-
               @if (preparation.time) {
-              <span>
-                <strong>*Tiempo:</strong>
-                {{ preparation.time }}
-              </span>
+              <span><strong>*Tiempo:</strong> {{ preparation.time }}</span>
               }
-
               @if (preparation.quantity) {
-              <span>
-                <strong>*Cantidad:</strong>
-                {{ preparation.quantity }}
-              </span>
+              <span><strong>*Cantidad:</strong> {{ preparation.quantity }}</span>
               }
-
               @if (preparation.waterVolumeMl !== null) {
-              <span>
-                <strong>*Agua:</strong>
-                {{ preparation.waterVolumeMl }} ml
-              </span>
+              <span><strong>*Agua:</strong> {{ preparation.waterVolumeMl }} ml</span>
               }
             </div>
             }
@@ -170,18 +133,17 @@
               {{ isFavorite(tea.id) ? '★' : '☆' }}
             </button>
 
-            <div class="basket-icon" aria-hidden="true">
+            <button type="button" class="basket-icon" (click)="openStores(tea.id)"
+              [attr.aria-label]="'Consultar tiendas para ' + tea.name">
               <img src="/images/cesta.svg" alt="" />
-            </div>
+            </button>
           </div>
-
         </div>
         }
       </div>
     </article>
     }
   </section>
-
   }
 
   @if (loading && teas.length > 0) {
