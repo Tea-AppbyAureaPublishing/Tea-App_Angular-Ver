@@ -2,7 +2,7 @@
 
   <!-- Mensajes -->
   <p class="msg msg-ok" *ngIf="successMessage" role="status">{{ successMessage }}</p>
-  <p class="msg msg-error" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+  <p class="msg msg-error" *ngIf="errorMessage && !showForm" role="alert">{{ errorMessage }}</p>
 
   <!-- Listado -->
   <ng-container *ngIf="!showForm">
@@ -12,103 +12,214 @@
       Todavía no has añadido ningún té propio.
     </p>
 
-    <article class="tea-card" *ngFor="let record of records">
-      <header>
-        <h3>{{ record.name }}</h3>
-        <span class="tea-type">{{ getTypeLabel(record.type) }}</span>
-      </header>
+    <section class="tea-grid" *ngIf="records.length > 0" aria-label="Mis tés e infusiones propios">
+      <article class="tea-card" *ngFor="let record of records">
+        <div class="tea-card__content">
 
-      <p *ngIf="record.description">{{ record.description }}</p>
+          <h2>{{ record.name }}</h2>
 
-      <p *ngIf="record.benefits.length">
-        <strong>Beneficios:</strong>
-        <span *ngFor="let b of record.benefits; let last = last">
-          {{ b.benefit.label }}<span *ngIf="!last">, </span>
-        </span>
-      </p>
+          <img class="tea-card__ornament" src="/images/ornamento.svg" alt="" aria-hidden="true">
 
-      <p *ngIf="record.tastingNotes.length">
-        <strong>Notas de cata:</strong>
-        <span *ngFor="let t of record.tastingNotes; let last = last">
-          {{ t.tastingNote.label }}<span *ngIf="!last">, </span>
-        </span>
-      </p>
+          <p class="tea-card__type">{{ getTypeLabel(record.type) }}</p>
 
-      <div *ngFor="let prep of record.preparations">
-        <strong>{{ prep.name }}</strong>
-        <span *ngIf="prep.method"> · {{ prep.method }}</span>
-        <span *ngIf="prep.temperature"> · {{ prep.temperature }}</span>
-        <span *ngIf="prep.time"> · {{ prep.time }}</span>
-        <span *ngIf="prep.quantity"> · {{ prep.quantity }}</span>
-        <p *ngIf="prep.instructions">{{ prep.instructions }}</p>
-      </div>
+          <p class="tea-card__description" *ngIf="record.description">
+            <strong>Descripción:</strong>
+            {{ record.description }}
+          </p>
 
-      <footer>
-        <button type="button" (click)="startEdit(record)">Editar</button>
-        <button type="button" (click)="askDelete(record)">Eliminar</button>
-      </footer>
-    </article>
+          <p class="tea-card__text" *ngIf="record.benefits.length">
+            <strong>Beneficios en Salud:</strong>
+            <ng-container *ngFor="let b of record.benefits; let last = last">
+              {{ b.benefit.label }}<ng-container *ngIf="!last">, </ng-container>
+            </ng-container>
+          </p>
+
+          <p class="tea-card__text" *ngIf="record.tastingNotes.length">
+            <strong>Nota de Cata:</strong>
+            <ng-container *ngFor="let t of record.tastingNotes; let last = last">
+              {{ t.tastingNote.label }}<ng-container *ngIf="!last">, </ng-container>
+            </ng-container>
+          </p>
+
+          <!-- Bloque verde inferior: preparaciones + acciones -->
+          <div class="tea-card__preparation">
+            <div class="tea-card__preparations">
+              <div class="preparation-item" *ngFor="let prep of record.preparations">
+                <span class="preparation-title">{{ prep.name || 'Preparación' }}</span>
+                <span *ngIf="prep.method"><strong>*Método:</strong> {{ prep.method }}</span>
+                <span *ngIf="prep.temperature"><strong>*Temperatura:</strong> {{ prep.temperature }}</span>
+                <span *ngIf="prep.time"><strong>*Tiempo:</strong> {{ prep.time }}</span>
+                <span *ngIf="prep.quantity"><strong>*Cantidad:</strong> {{ prep.quantity }}</span>
+                <span *ngIf="prep.instructions"><strong>*Instrucciones:</strong> {{ prep.instructions }}</span>
+              </div>
+
+              <p class="preparation-empty" *ngIf="record.preparations.length === 0">
+                Sin preparación añadida
+              </p>
+            </div>
+
+            <div class="tea-card__actions">
+              <button type="button" class="icon-button"
+                      [attr.aria-label]="'Editar ' + record.name"
+                      title="Editar"
+                      (click)="startEdit(record)">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                  <path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"
+                        fill="currentColor" />
+                </svg>
+              </button>
+
+              <button type="button" class="icon-button"
+                      [attr.aria-label]="'Eliminar ' + record.name"
+                      title="Eliminar"
+                      (click)="askDelete(record)">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                  <path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"
+                        fill="currentColor" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </article>
+    </section>
   </ng-container>
 
   <!-- Formulario crear / editar -->
   <section class="tea-form" *ngIf="showForm">
-    <h2>{{ editingId === null ? 'Nuevo té propio' : 'Editar té propio' }}</h2>
+    <h2 class="tea-form__title">{{ editingId === null ? 'Añade tu propio té' : 'Edita tu té' }}</h2>
 
-    <label>Nombre *
-      <input type="text" [(ngModel)]="name" maxlength="100">
-    </label>
+    <div class="tea-form__panel">
 
-    <label>Tipo
-      <select [(ngModel)]="type">
-        <option value="TEA">Té</option>
-        <option value="INFUSION">Infusión</option>
-      </select>
-    </label>
-
-    <label>Descripción
-      <textarea [(ngModel)]="description" rows="3"></textarea>
-    </label>
-
-    <fieldset>
-      <legend>Beneficios</legend>
-      <label *ngFor="let b of benefitsOptions">
-        <input type="checkbox"
-               [checked]="selectedBenefitIds.has(b.id)"
-               (change)="toggleBenefit(b.id)">
-        {{ b.label }}
-      </label>
-    </fieldset>
-
-    <fieldset>
-      <legend>Notas de cata</legend>
-      <label *ngFor="let t of tastingNotesOptions">
-        <input type="checkbox"
-               [checked]="selectedTastingNoteIds.has(t.id)"
-               (change)="toggleTastingNote(t.id)">
-        {{ t.label }}
-      </label>
-    </fieldset>
-
-    <fieldset>
-      <legend>Preparaciones</legend>
-
-      <div class="prep" *ngFor="let prep of preparations; let i = index">
-        <input type="text" placeholder="Nombre *" [(ngModel)]="prep.name">
-        <input type="text" placeholder="Método" [(ngModel)]="prep.method">
-        <input type="text" placeholder="Temperatura" [(ngModel)]="prep.temperature">
-        <input type="text" placeholder="Tiempo" [(ngModel)]="prep.time">
-        <input type="text" placeholder="Cantidad" [(ngModel)]="prep.quantity">
-        <textarea placeholder="Instrucciones" rows="2" [(ngModel)]="prep.instructions"></textarea>
-        <button type="button" (click)="removePreparation(i)">Quitar</button>
+      <div class="field">
+        <label for="tea-name">Nombre</label>
+        <input id="tea-name" type="text" class="pill-input" maxlength="100"
+               placeholder="Introduce el nombre del té" [(ngModel)]="name">
       </div>
 
-      <button type="button" (click)="addPreparation()">+ Añadir preparación</button>
-    </fieldset>
+      <div class="field">
+        <span class="field__label" id="type-label">Tipo</span>
+        <div class="type-options" role="radiogroup" aria-labelledby="type-label">
+          <label class="check">
+            <input type="radio" name="tea-type" value="TEA" [(ngModel)]="type">
+            <span class="check__box" aria-hidden="true"></span>
+            Té
+          </label>
+          <label class="check">
+            <input type="radio" name="tea-type" value="INFUSION" [(ngModel)]="type">
+            <span class="check__box" aria-hidden="true"></span>
+            Infusión
+          </label>
+        </div>
+      </div>
 
-    <div class="form-actions">
-      <button type="button" (click)="cancelForm()" [disabled]="saving">Cancelar</button>
-      <button type="button" (click)="save()" [disabled]="saving">
-        {{ saving ? 'Guardando...' : 'Guardar' }}
+      <div class="field">
+        <label for="tea-description">Descripción</label>
+        <textarea id="tea-description" class="pill-input pill-input--area" rows="1"
+                  placeholder="Introduce la descripción del té" [(ngModel)]="description"></textarea>
+      </div>
+
+      <div class="field">
+        <span class="field__label" id="benefits-label">Beneficios</span>
+        <ul class="tag-list" aria-labelledby="benefits-label">
+          <li *ngFor="let b of benefitsOptions">
+            <button type="button" class="tag-button"
+                    [class.selected]="selectedBenefitIds.has(b.id)"
+                    [attr.aria-pressed]="selectedBenefitIds.has(b.id)"
+                    (click)="toggleBenefit(b.id)">
+              {{ b.label }}
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <div class="field">
+        <span class="field__label" id="notes-label">Notas de Cata</span>
+        <ul class="tag-list" aria-labelledby="notes-label">
+          <li *ngFor="let t of tastingNotesOptions">
+            <button type="button" class="tag-button"
+                    [class.selected]="selectedTastingNoteIds.has(t.id)"
+                    [attr.aria-pressed]="selectedTastingNoteIds.has(t.id)"
+                    (click)="toggleTastingNote(t.id)">
+              {{ t.label }}
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Preparación: desplegable -->
+      <div class="field">
+        <label id="prep-label">Preparación</label>
+
+        <button type="button"
+                class="pill-input pill-toggle"
+                [class.pill-toggle--filled]="filledPreparationsCount > 0"
+                [attr.aria-expanded]="prepOpen"
+                aria-controls="prep-panel"
+                aria-labelledby="prep-label"
+                (click)="togglePreparations()">
+          <span>{{ preparationSummary }}</span>
+          <span class="pill-toggle__chevron" [class.pill-toggle__chevron--open]="prepOpen" aria-hidden="true">▾</span>
+        </button>
+
+        <div id="prep-panel" class="prep-panel" *ngIf="prepOpen">
+          <div class="prep" *ngFor="let prep of preparations; let i = index">
+            <div class="prep__head">
+              <span>Preparación {{ i + 1 }}</span>
+              <button type="button" class="link-btn" (click)="removePreparation(i)">Quitar</button>
+            </div>
+
+            <label class="mini">
+              <span>Nombre *</span>
+              <input type="text" class="pill-input pill-input--sm" maxlength="120"
+                     placeholder="Ej.: Infusión clásica" [(ngModel)]="prep.name">
+            </label>
+
+            <div class="prep__row">
+              <label class="mini">
+                <span>Método</span>
+                <input type="text" class="pill-input pill-input--sm" maxlength="80"
+                       placeholder="Ej.: Infusión" [(ngModel)]="prep.method">
+              </label>
+              <label class="mini">
+                <span>Temperatura</span>
+                <input type="text" class="pill-input pill-input--sm" maxlength="100"
+                       placeholder="Ej.: 80 °C" [(ngModel)]="prep.temperature">
+              </label>
+              <label class="mini">
+                <span>Tiempo</span>
+                <input type="text" class="pill-input pill-input--sm" maxlength="100"
+                       placeholder="Ej.: 3 min" [(ngModel)]="prep.time">
+              </label>
+              <label class="mini">
+                <span>Cantidad</span>
+                <input type="text" class="pill-input pill-input--sm" maxlength="100"
+                       placeholder="Ej.: 2 g" [(ngModel)]="prep.quantity">
+              </label>
+            </div>
+
+            <label class="mini">
+              <span>Instrucciones</span>
+              <textarea class="pill-input pill-input--area pill-input--sm" rows="2"
+                        placeholder="Opcional" [(ngModel)]="prep.instructions"></textarea>
+            </label>
+          </div>
+
+          <button type="button" class="link-btn link-btn--add" (click)="addPreparation()">
+            + Añadir otra preparación
+          </button>
+        </div>
+      </div>
+
+      <p class="msg msg-error" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+
+      <button type="button" class="btn-submit" (click)="save()" [disabled]="saving">
+        {{ saving ? 'Guardando...' : (editingId === null ? 'Añade tu té' : 'Guardar cambios') }}
+      </button>
+
+      <button type="button" class="btn-cancel" (click)="cancelForm()" [disabled]="saving">
+        Cancelar
       </button>
     </div>
   </section>
@@ -130,7 +241,7 @@
       <p id="delete-title">
         ¿Seguro que quieres eliminar <strong>{{ recordToDelete.name }}</strong>?
       </p>
-      <div class="form-actions">
+      <div class="modal-actions">
         <button type="button" (click)="cancelDelete()" [disabled]="deleting">Cancelar</button>
         <button type="button" (click)="confirmDelete()" [disabled]="deleting">
           {{ deleting ? 'Eliminando...' : 'Eliminar' }}

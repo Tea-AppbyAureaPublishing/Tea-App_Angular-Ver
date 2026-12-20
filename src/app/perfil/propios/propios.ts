@@ -94,10 +94,12 @@ export class Propios implements OnInit {
   type: PersonalTeaType = 'TEA';
   description = '';
 
+  // Beneficios y notas de cata: se eligen pulsando las etiquetas
   selectedBenefitIds = new Set<number>();
   selectedTastingNoteIds = new Set<number>();
 
   preparations: PersonalTeaPreparation[] = [];
+  prepOpen = false;
 
   ngOnInit(): void {
     this.loadOptions();
@@ -203,6 +205,7 @@ export class Propios implements OnInit {
       instructions: item.instructions ?? '',
     }));
 
+    this.prepOpen = this.preparations.length > 0;
     this.showForm = true;
   }
 
@@ -219,8 +222,11 @@ export class Propios implements OnInit {
     this.selectedBenefitIds = new Set<number>();
     this.selectedTastingNoteIds = new Set<number>();
     this.preparations = [];
+    this.prepOpen = false;
     this.errorMessage = '';
   }
+
+  // ---------- Beneficios y notas de cata (etiquetas) ----------
 
   toggleBenefit(id: number): void {
     if (this.selectedBenefitIds.has(id)) {
@@ -235,6 +241,34 @@ export class Propios implements OnInit {
       this.selectedTastingNoteIds.delete(id);
     } else {
       this.selectedTastingNoteIds.add(id);
+    }
+  }
+
+  // ---------- Preparación (desplegable) ----------
+
+  get filledPreparationsCount(): number {
+    return this.preparations.filter(preparation =>
+      Object.values(preparation).some(value =>
+        typeof value === 'string' && value.trim() !== ''
+      )
+    ).length;
+  }
+
+  get preparationSummary(): string {
+    const count = this.filledPreparationsCount;
+
+    if (count === 0) {
+      return 'Opcionalmente añade preparación';
+    }
+
+    return count === 1 ? '1 preparación añadida' : `${count} preparaciones añadidas`;
+  }
+
+  togglePreparations(): void {
+    this.prepOpen = !this.prepOpen;
+
+    if (this.prepOpen && this.preparations.length === 0) {
+      this.addPreparation();
     }
   }
 
