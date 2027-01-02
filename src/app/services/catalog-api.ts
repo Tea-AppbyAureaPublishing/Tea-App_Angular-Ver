@@ -25,6 +25,8 @@ export interface TeaCatalogFilters {
 }
 
 export interface InfusionCatalogFilters {
+  search?: string;
+  sort?: 'asc' | 'desc';
   benefits?: string[];
   notes?: string[];
 }
@@ -48,6 +50,16 @@ export class CatalogApi {
 
     if (filters.notes?.length) {
       params = params.set('notes', filters.notes.join(','));
+    }
+
+    const search = filters.search?.trim();
+
+    if (search) {
+      params = params.set('search', search);
+    }
+
+    if (filters.sort) {
+      params = params.set('sort', filters.sort);
     }
 
     return this.http.get<CatalogListResponse<InfusionCatalogItem>>(`${API_URL}/infusions`, {

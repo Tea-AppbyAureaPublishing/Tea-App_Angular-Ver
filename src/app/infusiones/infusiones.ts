@@ -15,6 +15,7 @@ export class Infusiones implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
   private routeSubscription: { unsubscribe(): void } | null = null;
+  private loadSubscription: { unsubscribe(): void } | null = null;
 
   infusiones: Infusion[] = [];
   pagination: CatalogPagination | null = null;
@@ -60,6 +61,7 @@ export class Infusiones implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     if (this.searchTimer) clearTimeout(this.searchTimer);
     this.routeSubscription?.unsubscribe();
+    this.loadSubscription?.unsubscribe();
   }
 
   @HostListener('window:scroll') onWindowScroll(): void {
@@ -67,6 +69,9 @@ export class Infusiones implements OnInit, OnDestroy {
     if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 500) {
       this.cargarInfusiones(this.pagination.page + 1, true);
     }
+  }
+  get hasFilters(): boolean {
+    return this.searchTerm.trim() !== '' || this.activeFilterCount > 0;
   }
 
   get activeFilterCount(): number { return this.selectedBenefits.size + this.selectedNotes.size; }
@@ -95,12 +100,18 @@ export class Infusiones implements OnInit, OnDestroy {
     }, queryParamsHandling: 'merge' });
   }
   clearFilters(): void {
+    if (this.searchTimer) clearTimeout(this.searchTimer);
     this.searchTerm = ''; this.selectedBenefits.clear(); this.selectedNotes.clear(); this.sort = 'asc';
     this.applyFilters();
   }
 
   private getFilters(): InfusionCatalogFilters {
-    return { benefits: [...this.selectedBenefits], notes: [...this.selectedNotes] };
+    return {
+      search: this.searchTerm,
+      benefits: [...this.selectedBenefits],
+      notes: [...this.selectedNotes],
+      sort: this.sort,
+    };
   }
   isFavorite(infusionId: number): boolean {
     return this.favorites.isFavorite('infusion', infusionId);
@@ -134,9 +145,15 @@ export class Infusiones implements OnInit, OnDestroy {
   }
 
   cargarInfusiones(page: number, append = false): void {
-    if (this.cargando) return;
+    // Al hacer scroll se espera a la carga en curso; un filtro nuevo la sustituye.
+    if (append && this.cargando) return;
+    this.loadSubscription?.unsubscribe();
+    if (!append) {
+      this.infusiones = [];
+      this.pagination = null;
+    }
     this.cargando = true; this.errorMessage = null; this.cdr.markForCheck();
-    this.catalogApi.getInfusions(page, this.pageSize, this.getFilters()).subscribe({
+   this.loadSubscription = this.catalogApi.getInfusions(page, this.pageSize, this.getFilters()).subscribe({
       next: (response) => {
         const mapped = response.data.map((item) => this.aInfusion(item));
         this.infusiones = append ? [...this.infusiones, ...mapped] : mapped;

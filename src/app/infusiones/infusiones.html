@@ -56,9 +56,19 @@
       </button>
     </section>
   } @else if (infusiones.length === 0) {
-    <p class="catalog-feedback">
-      No hay infusiones disponibles en este momento.
-    </p>
+    <section class="catalog-feedback" role="status">
+      @if (hasFilters) {
+        <p>No se han encontrado infusiones con esos criterios.</p>
+        <button
+          type="button"
+          class="retry-button"
+          (click)="clearFilters()">
+          Limpiar filtros
+        </button>
+      } @else {
+        <p>No hay infusiones disponibles en este momento.</p>
+      }
+    </section>
   } @else {
     <section class="card-container" aria-label="Listado de infusiones">
       @for (item of infusiones; track item.id) {
