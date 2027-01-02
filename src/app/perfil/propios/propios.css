@@ -86,112 +86,11 @@
   width: 100%;
 }
 
-.tea-card {
-  display: flex;
-  min-width: 0;
-  height: 100%;
-  border: none;
-  border-radius: 24px;
-  background: var(--crema-tarjeta);
-  color: #171914;
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.12);
-}
-
-.tea-card__content {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 10px;
-  min-width: 0;
-  padding: 24px;
-}
-
 .tea-card h2 {
-  margin: 0;
-  color: var(--amarillo-principal);
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: 2rem;
-  font-weight: 500;
-  line-height: 1.2;
   overflow-wrap: anywhere;
-}
-
-.tea-card__ornament {
-  display: block;
-  width: 100%;
-  padding: 0;
-  margin: 0;
-  object-fit: fill;
-  transform: none;
-}
-
-.tea-card__type {
-  align-self: flex-start;
-  margin: 0;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: var(--verde-base);
-  color: var(--crema-tarjeta);
-  font-size: 0.82rem;
-  font-weight: 700;
-}
-
-.tea-card__description,
-.tea-card__text {
-  margin: 0;
-  color: #171914;
-  font-size: 0.94rem;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.tea-card__description strong,
-.tea-card__text strong {
-  font-weight: 700;
 }
 
 /* Bloque verde inferior: preparaciones + acciones */
-.tea-card__preparation {
-  display: flex;
-  align-items: stretch;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: auto;
-  padding: 12px 15px;
-  border-radius: 19px;
-  background: #788f72;
-  color: white;
-}
-
-.tea-card__preparations {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-}
-
-.preparation-item {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-  font-size: 0.83rem;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-
-.preparation-item + .preparation-item {
-  padding-top: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.35);
-}
-
-.preparation-title {
-  margin-bottom: 2px;
-  font-size: 0.9rem;
-  font-weight: 600;
-}
 
 .preparation-empty {
   margin: 0;
@@ -200,15 +99,6 @@
 }
 
 /* Acciones de la tarjeta: editar y eliminar */
-.tea-card__actions {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  align-self: stretch;
-  flex-shrink: 0;
-  gap: 8px;
-}
 
 .icon-button {
   display: flex;
@@ -664,19 +554,6 @@
     grid-template-columns: minmax(0, 1fr);
     max-width: 440px;
     margin: 0 auto;
-  }
-
-  .tea-card__content {
-    padding: 20px;
-  }
-
-  .tea-card h2 {
-    font-size: 1.7rem;
-  }
-
-  .tea-card__preparation {
-    padding: 11px;
-    gap: 8px;
   }
 
   .icon-button {
